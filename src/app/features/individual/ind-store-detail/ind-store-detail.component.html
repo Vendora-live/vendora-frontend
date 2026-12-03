@@ -27,6 +27,12 @@
                     </span>
                     <span class="join-date" *ngIf="store.createdAt">Member since {{ store.createdAt | date:'mediumDate' }}</span>
                 </div>
+
+                <!-- Store Score Summary -->
+                <div class="store-score-summary" *ngIf="storeScore && storeScore.totalReviews > 0">
+                    <span class="score-overall">⭐ {{ storeScore.overallRating | number:'1.1-1' }}</span>
+                    <span class="score-count">({{ storeScore.totalReviews }} {{ 'STORE_REVIEWS.reviewCount' | translate }})</span>
+                </div>
             </div>
             <div class="hero-overlay"></div>
         </div>
@@ -48,12 +54,12 @@
                         <div class="badge low" *ngIf="product.stockQuantity > 5 && product.stockQuantity <= 10">Low Stock</div>
                         <div class="badge out-of-stock" *ngIf="product.stockQuantity === 0">Out of Stock</div>
                     </div>
-                    
+
                     <div class="product-details">
                         <div class="product-category">{{ product.categoryName || 'General' }}</div>
                         <h3 class="product-title">{{ product.name }}</h3>
                         <p class="product-desc">{{ product.description }}</p>
-                        
+
                         <div class="product-footer">
                             <span class="price">₺{{ product.unitPrice | number:'1.2-2' }}</span>
                             <button *ngIf="userRole === 'INDIVIDUAL'" class="add-to-cart-btn" [disabled]="product.stockQuantity === 0" (click)="addToCart(product); $event.stopPropagation()">
@@ -70,11 +76,137 @@
             <button class="btn-page" (click)="prevPage()" [disabled]="pageNumber === 0">← Previous</button>
             <span class="page-info">Page {{ pageNumber + 1 }} of {{ totalPages }}</span>
             <button class="btn-page" (click)="nextPage()" [disabled]="pageNumber >= totalPages - 1">Next →</button>
-        
-        <div class="jump-to-page">
-            <input type="number" #pageInput min="1" [max]="totalPages" placeholder="Go to..." (keyup.enter)="goToPage(pageInput.value)" class="page-input">
-            <button class="btn-page" (click)="goToPage(pageInput.value)">Go</button>
+
+            <div class="jump-to-page">
+                <input type="number" #pageInput min="1" [max]="totalPages" placeholder="Go to..." (keyup.enter)="goToPage(pageInput.value)" class="page-input">
+                <button class="btn-page" (click)="goToPage(pageInput.value)">Go</button>
+            </div>
         </div>
-    </div>
+
+        <!-- ===== STORE REVIEWS SECTION ===== -->
+        <div class="store-reviews-section">
+            <div class="reviews-header">
+                <h3>{{ 'STORE_REVIEWS.title' | translate }}</h3>
+                <button
+                    *ngIf="userRole === 'INDIVIDUAL'"
+                    class="btn-write-review"
+                    (click)="showReviewForm = !showReviewForm">
+                    {{ showReviewForm ? ('STORE_REVIEWS.cancelReview' | translate) : ('STORE_REVIEWS.writeReview' | translate) }}
+                </button>
+            </div>
+
+            <!-- Store Score Details -->
+            <div class="score-cards" *ngIf="storeScore && storeScore.totalReviews > 0">
+                <div class="score-card">
+                    <span class="score-label">{{ 'STORE_REVIEWS.delivery' | translate }}</span>
+                    <span class="score-value">{{ storeScore.averageDeliveryRating | number:'1.1-1' }}</span>
+                    <div class="score-bar">
+                        <div class="score-fill" [style.width.%]="storeScore.averageDeliveryRating * 20"></div>
+                    </div>
+                </div>
+                <div class="score-card">
+                    <span class="score-label">{{ 'STORE_REVIEWS.communication' | translate }}</span>
+                    <span class="score-value">{{ storeScore.averageCommunicationRating | number:'1.1-1' }}</span>
+                    <div class="score-bar">
+                        <div class="score-fill" [style.width.%]="storeScore.averageCommunicationRating * 20"></div>
+                    </div>
+                </div>
+                <div class="score-card">
+                    <span class="score-label">{{ 'STORE_REVIEWS.packaging' | translate }}</span>
+                    <span class="score-value">{{ storeScore.averagePackagingRating | number:'1.1-1' }}</span>
+                    <div class="score-bar">
+                        <div class="score-fill" [style.width.%]="storeScore.averagePackagingRating * 20"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Write Review Form -->
+            <div class="review-form" *ngIf="showReviewForm">
+                <h4>{{ 'STORE_REVIEWS.writeReview' | translate }}</h4>
+
+                <div class="rating-row">
+                    <label>{{ 'STORE_REVIEWS.delivery' | translate }}</label>
+                    <div class="star-picker">
+                        <button
+                            *ngFor="let star of starArray(5)"
+                            class="star-btn"
+                            [class.active]="star <= reviewRequest.deliveryRating"
+                            (click)="reviewRequest.deliveryRating = star"
+                            type="button">★</button>
+                    </div>
+                </div>
+
+                <div class="rating-row">
+                    <label>{{ 'STORE_REVIEWS.communication' | translate }}</label>
+                    <div class="star-picker">
+                        <button
+                            *ngFor="let star of starArray(5)"
+                            class="star-btn"
+                            [class.active]="star <= reviewRequest.communicationRating"
+                            (click)="reviewRequest.communicationRating = star"
+                            type="button">★</button>
+                    </div>
+                </div>
+
+                <div class="rating-row">
+                    <label>{{ 'STORE_REVIEWS.packaging' | translate }}</label>
+                    <div class="star-picker">
+                        <button
+                            *ngFor="let star of starArray(5)"
+                            class="star-btn"
+                            [class.active]="star <= reviewRequest.packagingRating"
+                            (click)="reviewRequest.packagingRating = star"
+                            type="button">★</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>{{ 'STORE_REVIEWS.comment' | translate }}</label>
+                    <textarea
+                        [(ngModel)]="reviewRequest.commentText"
+                        rows="3"
+                        class="review-textarea"
+                        [placeholder]="'STORE_REVIEWS.commentPlaceholder' | translate">
+                    </textarea>
+                </div>
+
+                <button class="btn-submit-review" (click)="submitReview()" [disabled]="reviewSubmitting">
+                    {{ reviewSubmitting ? ('STORE_REVIEWS.submitting' | translate) : ('STORE_REVIEWS.submit' | translate) }}
+                </button>
+            </div>
+
+            <!-- Reviews List -->
+            <div *ngIf="reviewsLoading" class="reviews-loading">
+                <div class="spinner small"></div>
+            </div>
+
+            <div *ngIf="!reviewsLoading && reviews.length === 0 && !showReviewForm" class="no-reviews">
+                <p>{{ 'STORE_REVIEWS.noReviews' | translate }}</p>
+            </div>
+
+            <div class="review-list" *ngIf="!reviewsLoading && reviews.length > 0">
+                <div class="review-item" *ngFor="let review of reviews">
+                    <div class="review-top">
+                        <span class="reviewer-email">{{ review.userEmail }}</span>
+                        <span class="review-date">{{ review.createdAt | date:'mediumDate' }}</span>
+                    </div>
+                    <div class="review-ratings">
+                        <span class="rating-chip">🚚 {{ review.deliveryRating }}/5</span>
+                        <span class="rating-chip">💬 {{ review.communicationRating }}/5</span>
+                        <span class="rating-chip">📦 {{ review.packagingRating }}/5</span>
+                        <span class="rating-chip avg">⭐ {{ review.averageRating | number:'1.1-1' }}</span>
+                    </div>
+                    <p class="review-comment" *ngIf="review.commentText">{{ review.commentText }}</p>
+                </div>
+            </div>
+
+            <!-- Reviews Pagination -->
+            <div class="reviews-pagination" *ngIf="reviewTotalPages > 1">
+                <button class="btn-page" (click)="prevReviewPage()" [disabled]="reviewPageNumber === 0">← Previous</button>
+                <span class="page-info">{{ reviewPageNumber + 1 }} / {{ reviewTotalPages }}</span>
+                <button class="btn-page" (click)="nextReviewPage()" [disabled]="reviewPageNumber >= reviewTotalPages - 1">Next →</button>
+            </div>
+        </div>
+
     </ng-container>
 </div>

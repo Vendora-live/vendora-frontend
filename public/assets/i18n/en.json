@@ -20,6 +20,7 @@
     "nextPage": "Next →",
     "goToPage": "Go to page...",
     "retry": "Retry",
+    "back": "Back",
     "copyright": "© 2026 Vendora"
   },
   "THEME": {
@@ -170,7 +171,17 @@
       "goSignIn": "Go to Sign In →",
       "backSignIn": "Back to Sign In"
     },
-    "backToProducts": "← Browse Products"
+    "backToProducts": "← Browse Products",
+    "totp": {
+      "title": "Two-Factor Authentication",
+      "subtitle": "Enter the 6-digit code from your authenticator app.",
+      "codeLabel": "Authentication Code",
+      "codePlaceholder": "000000",
+      "codeInvalid": "Code must be exactly 6 digits.",
+      "verifying": "Verifying...",
+      "verify": "Verify →",
+      "backToLogin": "Back to Login"
+    }
   },
   "COOKIE": {
     "title": "Cookie Policy",
@@ -311,7 +322,27 @@
     "countryPlaceholder": "Your country",
     "saveChanges": "Save Changes",
     "upgradeMembership": "Upgrade Membership",
-    "upgradeDesc": "Select your new membership tier below. Upgrading provides better discounts and priority shipping!"
+    "upgradeDesc": "Select your new membership tier below. Upgrading provides better discounts and priority shipping!",
+    "twoFactor": {
+      "title": "Two-Factor Authentication",
+      "enabled": "Active",
+      "disabled": "Inactive",
+      "description": "Add an extra layer of security to your account. When enabled, you'll need your authenticator app to sign in.",
+      "activate": "Activate 2FA",
+      "deactivate": "Deactivate 2FA",
+      "setupTitle": "Set Up Two-Factor Authentication",
+      "scanHint": "Scan this QR code with Google Authenticator, Authy, or any TOTP-compatible app.",
+      "manualCode": "Or enter this code manually:",
+      "nextStep": "I've Scanned It →",
+      "enterCodeHint": "Enter the 6-digit code shown in your authenticator app to confirm setup.",
+      "codePlaceholder": "000000",
+      "enableBtn": "Enable 2FA",
+      "enabledSuccess": "Two-factor authentication has been enabled.",
+      "disableTitle": "Disable Two-Factor Authentication",
+      "disableHint": "Enter your current password to confirm. 2FA will be removed from your account.",
+      "disableBtn": "Disable 2FA",
+      "disabledSuccess": "Two-factor authentication has been disabled."
+    }
   },
   "ADDRESSES": {
     "title": "My Addresses",
@@ -386,7 +417,21 @@
     "images": "Product Images",
     "uploadImages": "Click or drag to upload images",
     "uploadHint": "JPEG, PNG, WebP — max 5 MB each",
-    "setPrimary": "Set as primary image"
+    "setPrimary": "Set as primary image",
+    "importCsv": "Import CSV",
+    "importCsvTitle": "Bulk Product Import",
+    "csvTemplateHint": "Download the template, fill in your products, then upload.",
+    "downloadTemplate": "Download Template",
+    "csvRequired": "name, sku, unitPrice, stockQuantity required",
+    "selectCsvFile": "Click to select a CSV file",
+    "startImport": "Start Import",
+    "importing": "Importing...",
+    "imported": "imported",
+    "failed": "failed",
+    "total": "Total",
+    "failedRows": "Failed Rows",
+    "productName": "Product Name",
+    "reason": "Reason"
   },
   "CORP_ORDERS": {
     "title": "Store Orders & Fulfillment",
@@ -520,6 +565,22 @@
     "NEW_ORDER": "You have a new order!",
     "REFUND_APPROVED": "Your refund request has been approved",
     "REFUND_REJECTED": "Your refund request has been rejected"
+  },
+  "STORE_REVIEWS": {
+    "title": "Store Reviews",
+    "writeReview": "Write a Review",
+    "cancelReview": "Cancel",
+    "delivery": "Delivery Speed",
+    "communication": "Communication",
+    "packaging": "Packaging",
+    "comment": "Comment (optional)",
+    "commentPlaceholder": "Share your experience with this store...",
+    "submit": "Submit Review",
+    "submitting": "Submitting...",
+    "submitSuccess": "Your review has been submitted.",
+    "submitError": "Failed to submit review. You may need a delivered order from this store.",
+    "noReviews": "No reviews yet for this store.",
+    "reviewCount": "reviews"
   },
   "AUTH_PROMPT": {
     "title": "Sign in to continue",

@@ -29,3 +29,18 @@ export interface ProductRequest {
     categoryId: number | null;
     storeId: number;
 }
+
+export interface BulkImportRow {
+    rowNumber: number;
+    success: boolean;
+    sku: string;
+    productName: string;
+    errorMessage?: string;
+}
+
+export interface BulkImportResponse {
+    totalRows: number;
+    successCount: number;
+    failCount: number;
+    rows: BulkImportRow[];
+}

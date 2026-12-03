@@ -1,10 +1,15 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { catchError, of } from 'rxjs';
 import { ProductService } from '../../../core/services/product.service';
 import { StoreService } from '../../../core/services/store.service';
+import { StoreReviewService } from '../../../core/services/store-review.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { Product } from '../../../shared/models/product';
 import { Store } from '../../../shared/models/store';
+import { DtoStoreReview, DtoStoreReviewRequest, DtoStoreScore } from '../../../shared/models/store-review';
 import { AuthService } from '../../../core/services/auth.service';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -12,7 +17,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 @Component({
   selector: 'app-ind-store-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, BreadcrumbComponent, TranslateModule],
+  imports: [CommonModule, RouterLink, BreadcrumbComponent, TranslateModule, FormsModule],
   templateUrl: './ind-store-detail.component.html',
   styleUrl: './ind-store-detail.component.css'
 })
@@ -21,6 +26,8 @@ export class IndStoreDetailComponent implements OnInit {
   private location = inject(Location);
   private productService = inject(ProductService);
   private storeService = inject(StoreService);
+  private storeReviewService = inject(StoreReviewService);
+  private toastService = inject(ToastService);
   private authService = inject(AuthService);
   private translate = inject(TranslateService);
 
@@ -29,7 +36,7 @@ export class IndStoreDetailComponent implements OnInit {
   products: Product[] = [];
   userRole: string | null = null;
   breadcrumbs: BreadcrumbItem[] = [];
-  
+
   isLoading = true;
   errorMessage = '';
 
@@ -38,11 +45,33 @@ export class IndStoreDetailComponent implements OnInit {
   pageSize = 12;
   totalPages = 0;
 
+  // Store score
+  storeScore: DtoStoreScore | null = null;
+
+  // Reviews
+  reviews: DtoStoreReview[] = [];
+  reviewsLoading = false;
+  reviewPageNumber = 0;
+  reviewPageSize = 5;
+  reviewTotalPages = 0;
+
+  // Review form
+  showReviewForm = false;
+  reviewSubmitting = false;
+  reviewRequest: DtoStoreReviewRequest = {
+    storeId: 0,
+    deliveryRating: 5,
+    communicationRating: 5,
+    packagingRating: 5,
+    commentText: ''
+  };
+
   ngOnInit(): void {
     this.userRole = this.authService.getRole();
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
       this.storeId = Number(idParam);
+      this.reviewRequest.storeId = this.storeId;
       this.fetchStoreData();
     } else {
       this.errorMessage = 'Invalid store ID.';
@@ -52,10 +81,9 @@ export class IndStoreDetailComponent implements OnInit {
 
   fetchStoreData(): void {
     if (!this.storeId) return;
-    
+
     this.isLoading = true;
-    
-    // Fetch store details
+
     this.storeService.getStoreById(this.storeId).subscribe({
       next: (storeData) => {
         this.store = storeData;
@@ -63,8 +91,9 @@ export class IndStoreDetailComponent implements OnInit {
           { label: this.translate.instant('IND.nav.browseStores'), route: ['/individual/stores'] },
           { label: storeData.name }
         ];
-        // Then fetch products
         this.fetchProducts();
+        this.fetchStoreScore();
+        this.fetchReviews();
       },
       error: (err) => {
         console.error('Error fetching store', err);
@@ -89,6 +118,69 @@ export class IndStoreDetailComponent implements OnInit {
             this.isLoading = false;
         }
     });
+  }
+
+  fetchStoreScore(): void {
+    if (!this.storeId) return;
+    this.storeReviewService.getStoreScore(this.storeId)
+      .pipe(catchError(() => of(null)))
+      .subscribe(score => { this.storeScore = score; });
+  }
+
+  fetchReviews(): void {
+    if (!this.storeId) return;
+    this.reviewsLoading = true;
+    this.storeReviewService.getByStoreId(this.storeId, { pageNumber: this.reviewPageNumber, pageSize: this.reviewPageSize })
+      .pipe(catchError(() => of(null)))
+      .subscribe(data => {
+        this.reviews = data?.content || [];
+        this.reviewTotalPages = data ? Math.ceil(data.totalElement / this.reviewPageSize) : 0;
+        this.reviewsLoading = false;
+      });
+  }
+
+  submitReview(): void {
+    this.reviewSubmitting = true;
+    this.storeReviewService.create(this.reviewRequest).subscribe({
+      next: () => {
+        this.toastService.showSuccess(this.translate.instant('STORE_REVIEWS.submitSuccess'));
+        this.showReviewForm = false;
+        this.resetReviewForm();
+        this.fetchStoreScore();
+        this.reviewPageNumber = 0;
+        this.fetchReviews();
+        this.reviewSubmitting = false;
+      },
+      error: (err) => {
+        const msg = err?.error?.errorMessage || this.translate.instant('STORE_REVIEWS.submitError');
+        this.toastService.showError(msg);
+        this.reviewSubmitting = false;
+      }
+    });
+  }
+
+  resetReviewForm(): void {
+    this.reviewRequest = {
+      storeId: this.storeId ?? 0,
+      deliveryRating: 5,
+      communicationRating: 5,
+      packagingRating: 5,
+      commentText: ''
+    };
+  }
+
+  prevReviewPage(): void {
+    if (this.reviewPageNumber > 0) {
+      this.reviewPageNumber--;
+      this.fetchReviews();
+    }
+  }
+
+  nextReviewPage(): void {
+    if (this.reviewPageNumber < this.reviewTotalPages - 1) {
+      this.reviewPageNumber++;
+      this.fetchReviews();
+    }
   }
 
   prevPage(): void {
@@ -123,5 +215,14 @@ export class IndStoreDetailComponent implements OnInit {
       this.pageNumber = page - 1;
       this.fetchProducts();
     }
+  }
+
+  starArray(n: number): number[] {
+    return Array.from({ length: 5 }, (_, i) => i + 1);
+  }
+
+  ratingLabel(val: number): string {
+    const labels: Record<number, string> = { 1: '★', 2: '★★', 3: '★★★', 4: '★★★★', 5: '★★★★★' };
+    return labels[val] ?? '★★★★★';
   }
 }

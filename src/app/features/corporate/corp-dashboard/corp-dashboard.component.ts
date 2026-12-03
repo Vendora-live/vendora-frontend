@@ -1,8 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { catchError, of } from 'rxjs';
 import { StoreService } from '../../../core/services/store.service';
+import { StoreReviewService } from '../../../core/services/store-review.service';
 import { Store, StoreRequest } from '../../../shared/models/store';
+import { DtoStoreScore } from '../../../shared/models/store-review';
 
 @Component({
   selector: 'app-corp-dashboard',
@@ -13,7 +16,8 @@ import { Store, StoreRequest } from '../../../shared/models/store';
 export class CorpDashboardComponent implements OnInit {
 
   store: Store | null = null;
-  isLoading: boolean = false;
+  isLoading = false;
+  storeScore: DtoStoreScore | null = null;
 
   // Edit mode
   showEditModal = false;
@@ -21,6 +25,7 @@ export class CorpDashboardComponent implements OnInit {
 
   constructor(
     private storeService: StoreService,
+    private storeReviewService: StoreReviewService,
     private fb: FormBuilder
   ) {
     this.editForm = this.fb.group({
@@ -39,12 +44,21 @@ export class CorpDashboardComponent implements OnInit {
         const stores = res?.content || [];
         this.store = stores.length > 0 ? stores[0] : null;
         this.isLoading = false;
+        if (this.store?.id) {
+          this.loadStoreScore(this.store.id);
+        }
       },
       error: (err) => {
         console.error('Error fetching store', err);
         this.isLoading = false;
       }
     });
+  }
+
+  loadStoreScore(storeId: number): void {
+    this.storeReviewService.getStoreScore(storeId)
+      .pipe(catchError(() => of(null)))
+      .subscribe(score => { this.storeScore = score; });
   }
 
   openEditModal(): void {
@@ -71,5 +85,9 @@ export class CorpDashboardComponent implements OnInit {
         alert('An error occurred while updating the store.');
       }
     });
+  }
+
+  scoreWidth(val: number): number {
+    return (val / 5) * 100;
   }
 }
