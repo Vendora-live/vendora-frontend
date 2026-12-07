@@ -23,7 +23,7 @@
 
   <!-- Coupon Grid -->
   <div class="coupon-grid" *ngIf="!isLoading && coupons.length > 0">
-    <div class="coupon-card" *ngFor="let coupon of coupons" [class.inactive]="!coupon.active">
+    <div class="coupon-card" *ngFor="let coupon of coupons" [class.inactive]="coupon.status !== 'ACTIVE'">
       <div class="coupon-card-header">
         <span class="coupon-code">{{ coupon.code }}</span>
         <span class="type-badge" [class.percentage]="coupon.type === 'PERCENTAGE'" [class.fixed]="coupon.type === 'FIXED_AMOUNT'">
@@ -57,8 +57,8 @@
       </div>
 
       <div class="coupon-footer">
-        <span class="status-badge" [class.active]="coupon.active" [class.inactive-badge]="!coupon.active">
-          {{ coupon.active ? ('COUPONS.active' | translate) : ('COUPONS.inactive' | translate) }}
+        <span class="status-badge" [class.active]="coupon.status === 'ACTIVE'" [class.inactive-badge]="coupon.status !== 'ACTIVE'">
+          {{ 'COUPONS.statuses.' + coupon.status | translate }}
         </span>
         <button class="delete-btn" (click)="confirmDelete(coupon.id!)">{{ 'COMMON.delete' | translate }}</button>
       </div>

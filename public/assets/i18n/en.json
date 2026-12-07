@@ -545,6 +545,12 @@
     "noExpiry": "No Expiry",
     "active": "Active",
     "inactive": "Inactive",
+    "statuses": {
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "EXPIRED": "Expired",
+      "LIMIT_REACHED": "Limit reached"
+    },
     "discount": "discount",
     "deleteConfirm": "Are you sure you want to delete this coupon? This cannot be undone.",
     "noData": "No coupons yet. Create your first discount code!"

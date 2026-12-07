@@ -33,7 +33,7 @@ describe('OrderService', () => {
         success: true,
       };
 
-      service.getMyOrders({ page: 0, size: 10 }).subscribe(result => {
+      service.getMyOrders({ pageNumber: 0, pageSize: 10 }).subscribe(result => {
         expect(result.content.length).toBe(1);
         expect(result.content[0].status).toBe('PAID');
       });
@@ -46,11 +46,11 @@ describe('OrderService', () => {
     it('should pass pagination params to the request', () => {
       const mockResponse = { payload: { content: [], totalPages: 0, totalElements: 0, number: 0 } };
 
-      service.getMyOrders({ page: 2, size: 5 }).subscribe();
+      service.getMyOrders({ pageNumber: 2, pageSize: 5 }).subscribe();
 
       const req = httpMock.expectOne(r => r.url.includes('/orders/my-orders'));
-      expect(req.request.params.get('page')).toBe('2');
-      expect(req.request.params.get('size')).toBe('5');
+      expect(req.request.params.get('pageNumber')).toBe('2');
+      expect(req.request.params.get('pageSize')).toBe('5');
       req.flush(mockResponse);
     });
   });

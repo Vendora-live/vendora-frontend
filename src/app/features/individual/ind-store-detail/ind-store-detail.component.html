@@ -187,7 +187,7 @@
             <div class="review-list" *ngIf="!reviewsLoading && reviews.length > 0">
                 <div class="review-item" *ngFor="let review of reviews">
                     <div class="review-top">
-                        <span class="reviewer-email">{{ review.userEmail }}</span>
+                        <span class="reviewer-email">{{ review.reviewerName }}</span>
                         <span class="review-date">{{ review.createdAt | date:'mediumDate' }}</span>
                     </div>
                     <div class="review-ratings">

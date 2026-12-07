@@ -543,6 +543,12 @@
     "noExpiry": "Süresiz",
     "active": "Aktif",
     "inactive": "Pasif",
+    "statuses": {
+      "ACTIVE": "Aktif",
+      "INACTIVE": "Pasif",
+      "EXPIRED": "Süresi doldu",
+      "LIMIT_REACHED": "Limit doldu"
+    },
     "discount": "indirim",
     "deleteConfirm": "Bu kuponu silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
     "noData": "Henüz kupon yok. İlk indirim kodunuzu oluşturun!"

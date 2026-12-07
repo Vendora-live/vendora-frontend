@@ -52,7 +52,7 @@ describe('RefundService', () => {
         success: true,
       };
 
-      service.getMyRequests({ page: 0, size: 10 }).subscribe(result => {
+      service.getMyRequests({ pageNumber: 0, pageSize: 10 }).subscribe(result => {
         expect(result.content.length).toBe(1);
       });
 
@@ -114,7 +114,7 @@ describe('RefundService', () => {
         success: true,
       };
 
-      service.getStoreRequests(storeId, { page: 0, size: 10 }).subscribe();
+      service.getStoreRequests(storeId, { pageNumber: 0, pageSize: 10 }).subscribe();
 
       const req = httpMock.expectOne(r => r.url.includes(`/refunds/store/${storeId}`));
       expect(req.request.method).toBe('GET');
