@@ -76,7 +76,7 @@ describe('RefundService', () => {
       });
 
       const req = httpMock.expectOne(r =>
-        r.url.includes(`/refunds/${refundId}/approve`) && r.params.has('storeId')
+        r.urlWithParams.includes(`/refunds/${refundId}/approve?storeId=${storeId}`)
       );
       expect(req.request.method).toBe('PATCH');
       req.flush(mockResponse);
