@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { UserMeta } from '../../shared/models/auth-response';
+import { DtoAuthResponse, DtoTwoFactorSetupResponse, DtoTwoFactorStatusResponse, UserMeta } from '../../shared/models/auth-response';
 import { tap, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../shared/models/api-response';
@@ -19,16 +19,86 @@ export class AuthService {
     private readonly API_URL = environment.baseUrl + '/auth';
 
     login(email: string, password: string) {
-        return this.http.post<ApiResponse<void>>(
+        return this.http.post<ApiResponse<DtoAuthResponse>>(
             `${this.API_URL}/login`,
             { email, password },
             { withCredentials: true }
         ).pipe(
             map(response => {
+                if (response.status !== 200) {
+                    throw new Error(response.errorMessage || response.message || 'Login failed');
+                }
+                const payload = response.payload;
+                if (payload?.requiresTwoFactor && payload.twoFactorPendingToken) {
+                    return { requiresTwoFactor: true, pendingToken: payload.twoFactorPendingToken };
+                }
+                this.syncPreferencesFromCookie();
+                return { requiresTwoFactor: false, pendingToken: null };
+            })
+        );
+    }
+
+    verifyTotp(pendingToken: string, code: string) {
+        return this.http.post<ApiResponse<void>>(
+            `${this.API_URL}/verify-totp`,
+            { pendingToken, code },
+            { withCredentials: true }
+        ).pipe(
+            map(response => {
                 if (response.status === 200) return;
-                throw new Error(response.errorMessage || response.message || 'Login failed');
+                throw new Error(response.errorMessage || response.message || '2FA verification failed');
             }),
             tap(() => this.syncPreferencesFromCookie())
+        );
+    }
+
+    setup2fa() {
+        return this.http.get<ApiResponse<DtoTwoFactorSetupResponse>>(
+            `${environment.baseUrl}/users/2fa/setup`,
+            { withCredentials: true }
+        ).pipe(
+            map(response => {
+                if (response.status === 200 && response.payload) return response.payload;
+                throw new Error(response.errorMessage || response.message || 'Setup failed');
+            })
+        );
+    }
+
+    enable2fa(code: string) {
+        return this.http.post<ApiResponse<void>>(
+            `${environment.baseUrl}/users/2fa/enable`,
+            { code },
+            { withCredentials: true }
+        ).pipe(
+            map(response => {
+                if (response.status === 200) return;
+                throw new Error(response.errorMessage || response.message || 'Enable failed');
+            })
+        );
+    }
+
+    disable2fa(password: string) {
+        return this.http.post<ApiResponse<void>>(
+            `${environment.baseUrl}/users/2fa/disable`,
+            { password },
+            { withCredentials: true }
+        ).pipe(
+            map(response => {
+                if (response.status === 200) return;
+                throw new Error(response.errorMessage || response.message || 'Disable failed');
+            })
+        );
+    }
+
+    get2faStatus() {
+        return this.http.get<ApiResponse<DtoTwoFactorStatusResponse>>(
+            `${environment.baseUrl}/users/2fa/status`,
+            { withCredentials: true }
+        ).pipe(
+            map(response => {
+                if (response.status === 200 && response.payload) return response.payload;
+                throw new Error(response.errorMessage || response.message || 'Status failed');
+            })
         );
     }
 

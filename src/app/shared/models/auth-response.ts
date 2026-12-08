@@ -6,3 +6,17 @@ export interface UserMeta {
     language: string;
     storeId?: number;
 }
+
+export interface DtoAuthResponse {
+    requiresTwoFactor: boolean;
+    twoFactorPendingToken?: string;
+}
+
+export interface DtoTwoFactorSetupResponse {
+    qrImageUrl: string;
+    secret: string;
+}
+
+export interface DtoTwoFactorStatusResponse {
+    enabled: boolean;
+}

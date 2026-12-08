@@ -42,6 +42,42 @@
         </div>
       </div>
     </div>
+
+    <!-- Store Score Widget -->
+    <div class="score-widget" *ngIf="storeScore">
+      <div class="score-widget-header">
+        <span class="score-widget-title">Store Rating</span>
+        <span class="score-overall-badge" *ngIf="storeScore.totalReviews > 0">
+          ⭐ {{ storeScore.overallRating | number:'1.1-1' }}
+          <span class="total-reviews">({{ storeScore.totalReviews }} reviews)</span>
+        </span>
+        <span class="no-reviews-badge" *ngIf="storeScore.totalReviews === 0">No reviews yet</span>
+      </div>
+
+      <div class="score-rows" *ngIf="storeScore.totalReviews > 0">
+        <div class="score-row">
+          <span class="score-row-label">🚚 Delivery</span>
+          <div class="score-row-bar">
+            <div class="score-row-fill" [style.width.%]="scoreWidth(storeScore.averageDeliveryRating)"></div>
+          </div>
+          <span class="score-row-val">{{ storeScore.averageDeliveryRating | number:'1.1-1' }}</span>
+        </div>
+        <div class="score-row">
+          <span class="score-row-label">💬 Communication</span>
+          <div class="score-row-bar">
+            <div class="score-row-fill" [style.width.%]="scoreWidth(storeScore.averageCommunicationRating)"></div>
+          </div>
+          <span class="score-row-val">{{ storeScore.averageCommunicationRating | number:'1.1-1' }}</span>
+        </div>
+        <div class="score-row">
+          <span class="score-row-label">📦 Packaging</span>
+          <div class="score-row-bar">
+            <div class="score-row-fill" [style.width.%]="scoreWidth(storeScore.averagePackagingRating)"></div>
+          </div>
+          <span class="score-row-val">{{ storeScore.averagePackagingRating | number:'1.1-1' }}</span>
+        </div>
+      </div>
+    </div>
   </div>
 
 </div>

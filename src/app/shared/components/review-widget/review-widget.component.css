@@ -103,13 +103,40 @@ textarea:focus {
 .stars .filled { color: #fbbf24; }
 .stars .empty { color: var(--border-color); }
 
+.review-author {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.reviewer-name {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
 .verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.75rem;
-  background: rgba(16, 185, 129, 0.1);
-  color: #10b981;
-  padding: 4px 8px;
-  border-radius: 12px;
+  color: var(--text-secondary);
   font-weight: 600;
+}
+
+/* Gold box with a white check (same look as the mobile app). */
+.verified-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: #d4a017;
+  color: #fff;
+  font-size: 0.7rem;
+  line-height: 1;
 }
 
 .review-text {

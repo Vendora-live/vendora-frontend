@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ProductService } from '../../../core/services/product.service';
 import { StoreService } from '../../../core/services/store.service';
 import { CategoryService } from '../../../core/services/category.service';
-import { Product, ProductImage, ProductRequest } from '../../../shared/models/product';
+import { BulkImportResponse, BulkImportRow, Product, ProductImage, ProductRequest } from '../../../shared/models/product';
 import { Category } from '../../../shared/models/category';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -37,6 +37,14 @@ export class CorpProductsComponent implements OnInit {
   pageNumber = 0;
   pageSize = 20;
   totalPages = 0;
+
+  // Bulk import
+  showImportModal = false;
+  importFile: File | null = null;
+  importFileName = '';
+  isImporting = false;
+  importResult: BulkImportResponse | null = null;
+  importError = '';
 
   constructor(
     private productService: ProductService,
@@ -275,5 +283,69 @@ export class CorpProductsComponent implements OnInit {
 
   getPrimaryImage(product: Product): string {
     return this.productService.getPrimaryImageUrl(product);
+  }
+
+  // ── Bulk Import ───────────────────────────────────────────
+
+  openImportModal(): void {
+    this.importFile = null;
+    this.importFileName = '';
+    this.importResult = null;
+    this.importError = '';
+    this.showImportModal = true;
+  }
+
+  closeImportModal(): void {
+    this.showImportModal = false;
+  }
+
+  onCsvFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files?.length) return;
+    this.importFile = input.files[0];
+    this.importFileName = this.importFile.name;
+    this.importResult = null;
+    this.importError = '';
+    input.value = '';
+  }
+
+  startBulkImport(): void {
+    if (!this.importFile || !this.selectedStoreId) return;
+    this.isImporting = true;
+    this.importError = '';
+    this.importResult = null;
+
+    this.productService.bulkImportProducts(this.importFile, this.selectedStoreId).subscribe({
+      next: (result) => {
+        this.importResult = result;
+        this.isImporting = false;
+        if (result.successCount > 0) {
+          this.pageNumber = 0;
+          this.loadProducts();
+        }
+      },
+      error: (err) => {
+        this.importError = err?.error?.errorMessage || 'Import failed. Please check the file and try again.';
+        this.isImporting = false;
+      }
+    });
+  }
+
+  downloadTemplate(): void {
+    this.productService.downloadCsvTemplate().subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'vendora_products_template.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+      error: (err) => console.error('Template download failed', err)
+    });
+  }
+
+  failedRows(): BulkImportRow[] {
+    return this.importResult?.rows.filter(r => !r.success) ?? [];
   }
 }

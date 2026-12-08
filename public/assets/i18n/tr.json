@@ -20,6 +20,7 @@
     "nextPage": "Sonraki →",
     "goToPage": "Sayfaya git...",
     "retry": "Yeniden Dene",
+    "back": "Geri",
     "copyright": "© 2026 Vendora"
   },
   "THEME": {
@@ -170,7 +171,17 @@
       "goSignIn": "Giriş Yap'a Git →",
       "backSignIn": "Giriş Yap'a Dön"
     },
-    "backToProducts": "← Ürünlere Dön"
+    "backToProducts": "← Ürünlere Dön",
+    "totp": {
+      "title": "İki Faktörlü Doğrulama",
+      "subtitle": "Kimlik doğrulama uygulamanızdaki 6 haneli kodu girin.",
+      "codeLabel": "Doğrulama Kodu",
+      "codePlaceholder": "000000",
+      "codeInvalid": "Kod tam olarak 6 rakam olmalıdır.",
+      "verifying": "Doğrulanıyor...",
+      "verify": "Doğrula →",
+      "backToLogin": "Girişe Dön"
+    }
   },
   "COOKIE": {
     "title": "Çerez Politikası",
@@ -311,7 +322,27 @@
     "countryPlaceholder": "Ülkeniz",
     "saveChanges": "Değişiklikleri Kaydet",
     "upgradeMembership": "Üyeliği Yükselt",
-    "upgradeDesc": "Aşağıdan yeni üyelik seviyenizi seçin. Yükseltme daha iyi indirimler ve öncelikli kargo imkânı sağlar!"
+    "upgradeDesc": "Aşağıdan yeni üyelik seviyenizi seçin. Yükseltme daha iyi indirimler ve öncelikli kargo imkânı sağlar!",
+    "twoFactor": {
+      "title": "İki Faktörlü Kimlik Doğrulama",
+      "enabled": "Aktif",
+      "disabled": "Pasif",
+      "description": "Hesabınıza ekstra bir güvenlik katmanı ekleyin. Etkinleştirildiğinde, giriş yaparken kimlik doğrulama uygulamanıza ihtiyacınız olacak.",
+      "activate": "2FA'yı Etkinleştir",
+      "deactivate": "2FA'yı Devre Dışı Bırak",
+      "setupTitle": "İki Faktörlü Kimlik Doğrulamayı Kur",
+      "scanHint": "Google Authenticator, Authy veya herhangi bir TOTP uyumlu uygulama ile bu QR kodunu tarayın.",
+      "manualCode": "Ya da bu kodu manuel olarak girin:",
+      "nextStep": "Taradım →",
+      "enterCodeHint": "Kurulumu onaylamak için kimlik doğrulama uygulamanızda görünen 6 haneli kodu girin.",
+      "codePlaceholder": "000000",
+      "enableBtn": "2FA'yı Etkinleştir",
+      "enabledSuccess": "İki faktörlü kimlik doğrulama etkinleştirildi.",
+      "disableTitle": "İki Faktörlü Kimlik Doğrulamayı Devre Dışı Bırak",
+      "disableHint": "Onaylamak için mevcut şifrenizi girin. 2FA hesabınızdan kaldırılacak.",
+      "disableBtn": "2FA'yı Devre Dışı Bırak",
+      "disabledSuccess": "İki faktörlü kimlik doğrulama devre dışı bırakıldı."
+    }
   },
   "ADDRESSES": {
     "title": "Adreslerim",
@@ -384,7 +415,21 @@
     "images": "Ürün Görselleri",
     "uploadImages": "Resim yüklemek için tıklayın veya sürükleyin",
     "uploadHint": "JPEG, PNG, WebP — her biri maks. 5 MB",
-    "setPrimary": "Birincil görsel olarak ayarla"
+    "setPrimary": "Birincil görsel olarak ayarla",
+    "importCsv": "CSV İçe Aktar",
+    "importCsvTitle": "Toplu Ürün İçe Aktarma",
+    "csvTemplateHint": "Şablonu indirin, ürünleri doldurun ve yükleyin.",
+    "downloadTemplate": "Şablonu İndir",
+    "csvRequired": "name, sku, unitPrice, stockQuantity zorunlu",
+    "selectCsvFile": "CSV dosyası seçmek için tıklayın",
+    "startImport": "İçe Aktarmayı Başlat",
+    "importing": "İçe Aktarılıyor...",
+    "imported": "aktarıldı",
+    "failed": "başarısız",
+    "total": "Toplam",
+    "failedRows": "Başarısız Satırlar",
+    "productName": "Ürün Adı",
+    "reason": "Neden"
   },
   "CORP_ORDERS": {
     "title": "Mağaza Siparişleri ve Sipariş Karşılama",
@@ -498,6 +543,12 @@
     "noExpiry": "Süresiz",
     "active": "Aktif",
     "inactive": "Pasif",
+    "statuses": {
+      "ACTIVE": "Aktif",
+      "INACTIVE": "Pasif",
+      "EXPIRED": "Süresi doldu",
+      "LIMIT_REACHED": "Limit doldu"
+    },
     "discount": "indirim",
     "deleteConfirm": "Bu kuponu silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
     "noData": "Henüz kupon yok. İlk indirim kodunuzu oluşturun!"
@@ -518,6 +569,22 @@
     "NEW_ORDER": "Yeni bir sipariş aldınız!",
     "REFUND_APPROVED": "İade talebiniz onaylandı",
     "REFUND_REJECTED": "İade talebiniz reddedildi"
+  },
+  "STORE_REVIEWS": {
+    "title": "Mağaza Değerlendirmeleri",
+    "writeReview": "Değerlendirme Yaz",
+    "cancelReview": "İptal",
+    "delivery": "Teslimat Hızı",
+    "communication": "İletişim",
+    "packaging": "Paketleme",
+    "comment": "Yorum (isteğe bağlı)",
+    "commentPlaceholder": "Bu mağazayla deneyiminizi paylaşın...",
+    "submit": "Değerlendirmeyi Gönder",
+    "submitting": "Gönderiliyor...",
+    "submitSuccess": "Değerlendirmeniz gönderildi.",
+    "submitError": "Değerlendirme gönderilemedi. Bu mağazadan teslim alınmış bir siparişiniz olması gerekiyor.",
+    "noReviews": "Bu mağaza için henüz değerlendirme yok.",
+    "reviewCount": "değerlendirme"
   },
   "AUTH_PROMPT": {
     "title": "Devam etmek için giriş yapın",

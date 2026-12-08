@@ -39,12 +39,15 @@
     </div>
 
     <div class="review-card" *ngFor="let review of reviews">
+      <div class="review-author">
+        <span class="reviewer-name">{{ review.reviewerName }}</span>
+        <span class="verified-badge"><span class="verified-icon" aria-hidden="true">✓</span>Verified Purchase</span>
+      </div>
       <div class="review-header">
         <div class="stars">
           <span class="star filled" *ngFor="let s of [].constructor(review.starRating)">★</span>
           <span class="star empty" *ngFor="let s of [].constructor(5 - review.starRating)">★</span>
         </div>
-        <span class="verified-badge">✓ Verified Purchase</span>
       </div>
       <p class="review-text">{{ review.commentText }}</p>
       <div class="review-meta">

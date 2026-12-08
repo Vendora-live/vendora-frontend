@@ -7,6 +7,9 @@
       <p>{{ 'CORP_PRODUCTS.subtitle' | translate }}</p>
     </div>
     <div class="prod-header-right">
+      <button class="btn-import-csv" (click)="openImportModal()" [disabled]="!selectedStoreId">
+        {{ 'CORP_PRODUCTS.importCsv' | translate }}
+      </button>
       <button class="btn-new-product" (click)="openProductModal()" [disabled]="!selectedStoreId">
         {{ 'CORP_PRODUCTS.newProduct' | translate }}
       </button>
@@ -172,5 +175,80 @@
       </form>
     </div>
 
+  </div>
+</div>
+
+<!-- ===== CSV Import Modal ===== -->
+<div class="modal-overlay" *ngIf="showImportModal" (click)="closeImportModal()">
+  <div class="modal-box import-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5>{{ 'CORP_PRODUCTS.importCsvTitle' | translate }}</h5>
+      <button class="modal-close" (click)="closeImportModal()">✕</button>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- Template download -->
+      <div class="template-hint">
+        <span>{{ 'CORP_PRODUCTS.csvTemplateHint' | translate }}</span>
+        <button class="btn-template" (click)="downloadTemplate()">⬇ {{ 'CORP_PRODUCTS.downloadTemplate' | translate }}</button>
+      </div>
+
+      <!-- CSV columns info -->
+      <div class="csv-columns">
+        <code>name, sku, description, unitPrice, stockQuantity, categoryId</code>
+        <span class="csv-required">{{ 'CORP_PRODUCTS.csvRequired' | translate }}</span>
+      </div>
+
+      <!-- File input -->
+      <label class="csv-upload-zone" [class.has-file]="importFile">
+        <input type="file" accept=".csv" (change)="onCsvFileSelected($event)" class="upload-input">
+        <span class="upload-icon">📄</span>
+        <span *ngIf="!importFile">{{ 'CORP_PRODUCTS.selectCsvFile' | translate }}</span>
+        <span *ngIf="importFile" class="file-name">{{ importFileName }}</span>
+      </label>
+
+      <!-- Error -->
+      <p class="import-error" *ngIf="importError">⚠ {{ importError }}</p>
+
+      <!-- Results -->
+      <div class="import-results" *ngIf="importResult">
+        <div class="result-summary">
+          <span class="result-badge success">✓ {{ importResult.successCount }} {{ 'CORP_PRODUCTS.imported' | translate }}</span>
+          <span class="result-badge fail" *ngIf="importResult.failCount > 0">✗ {{ importResult.failCount }} {{ 'CORP_PRODUCTS.failed' | translate }}</span>
+          <span class="result-total">{{ 'CORP_PRODUCTS.total' | translate }}: {{ importResult.totalRows }}</span>
+        </div>
+
+        <div class="failed-rows" *ngIf="failedRows().length > 0">
+          <p class="failed-title">{{ 'CORP_PRODUCTS.failedRows' | translate }}</p>
+          <table class="failed-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>SKU</th>
+                <th>{{ 'CORP_PRODUCTS.productName' | translate }}</th>
+                <th>{{ 'CORP_PRODUCTS.reason' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of failedRows()">
+                <td>{{ row.rowNumber }}</td>
+                <td>{{ row.sku || '—' }}</td>
+                <td>{{ row.productName || '—' }}</td>
+                <td class="error-cell">{{ row.errorMessage }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeImportModal()">{{ 'COMMON.close' | translate }}</button>
+      <button class="btn-save" (click)="startBulkImport()" [disabled]="!importFile || isImporting">
+        {{ isImporting ? ('CORP_PRODUCTS.importing' | translate) : ('CORP_PRODUCTS.startImport' | translate) }}
+      </button>
+    </div>
   </div>
 </div>

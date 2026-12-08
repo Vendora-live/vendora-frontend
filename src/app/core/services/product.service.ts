@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
-import { Product, ProductImage, ProductRequest } from '../../shared/models/product';
+import { BulkImportResponse, Product, ProductImage, ProductRequest } from '../../shared/models/product';
 import { ApiResponse } from '../../shared/models/api-response';
 import { environment } from '../../../environments/environment';
 import { RestPageableEntity, RestPageableRequest, buildPageParams } from '../../shared/models/pageable';
@@ -71,6 +71,19 @@ export class ProductService {
         return this.http.patch<ApiResponse<Product>>(`${this.apiUrl}/${productId}/images/${imageId}/primary`, {}).pipe(
             map(res => res.payload as Product)
         );
+    }
+
+    bulkImportProducts(file: File, storeId: number): Observable<BulkImportResponse> {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('storeId', storeId.toString());
+        return this.http.post<ApiResponse<BulkImportResponse>>(`${this.apiUrl}/bulk-import`, formData).pipe(
+            map(res => res.payload as BulkImportResponse)
+        );
+    }
+
+    downloadCsvTemplate(): Observable<Blob> {
+        return this.http.get(`${this.apiUrl}/csv-template`, { responseType: 'blob' });
     }
 
     getImageUrl(url: string | null | undefined): string {

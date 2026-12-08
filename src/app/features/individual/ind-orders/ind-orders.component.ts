@@ -124,6 +124,7 @@ export class IndOrdersComponent implements OnInit, OnDestroy {
       catchError(err => {
         this.toastService.showError('Failed to cancel order. ' + (err.error?.exception?.message || ''));
         this.cancellingId = null;
+        this.loadOrders(); // payment may have arrived: the backend then marks it PAID
         return of(null);
       })
     ).subscribe(res => {
@@ -142,6 +143,7 @@ export class IndOrdersComponent implements OnInit, OnDestroy {
       catchError(err => {
         this.toastService.showError('Payment initiation failed. ' + (err.error?.exception?.message || ''));
         this.payingId = null;
+        this.loadOrders(); // already paid: the backend may have just marked it PAID
         return of(null);
       })
     ).subscribe(payment => {
