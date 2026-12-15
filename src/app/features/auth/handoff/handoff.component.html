@@ -1,0 +1,14 @@
+<div class="handoff-wrapper">
+  @if (failed) {
+    <div class="handoff-card" role="alert">
+      <p class="handoff-message">{{ 'AUTH.handoff.expired' | translate }}</p>
+      <p class="handoff-hint">{{ 'AUTH.handoff.redirecting' | translate }}</p>
+      <a routerLink="/login" class="handoff-link">{{ 'AUTH.handoff.signIn' | translate }}</a>
+    </div>
+  } @else {
+    <div class="handoff-card" role="status" aria-live="polite">
+      <div class="spinner"></div>
+      <p class="handoff-message">{{ 'AUTH.handoff.signingIn' | translate }}</p>
+    </div>
+  }
+</div>

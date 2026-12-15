@@ -1,14 +1,14 @@
 <div class="reviews-container">
   <div class="reviews-header">
     <div class="header-content">
-      <h2>Store Reviews</h2>
-      <p class="header-sub">View feedback and ratings from customers who purchased your products.</p>
+      <h2>{{ 'CORP_REVIEWS.title' | translate }}</h2>
+      <p class="header-sub">{{ 'CORP_REVIEWS.subtitle' | translate }}</p>
     </div>
   </div>
 
   <div class="loader" *ngIf="isLoading">
     <div class="spinner"></div>
-    <p>Loading customer reviews...</p>
+    <p>{{ 'CORP_REVIEWS.loading' | translate }}</p>
   </div>
 
   <div class="reviews-grid" *ngIf="!isLoading && reviews.length > 0">
@@ -16,7 +16,7 @@
       
       <div class="review-header">
         <div class="product-info">
-          <span class="product-label">Product</span>
+          <span class="product-label">{{ 'CORP_REVIEWS.product' | translate }}</span>
           <h4 class="product-name">{{ review.productName }}</h4>
         </div>
         <div class="review-date">{{ review.createdAt | date:'mediumDate' }}</div>
@@ -35,7 +35,7 @@
       
       <div class="review-footer" *ngIf="review.sentiment">
         <span class="sentiment-badge" [ngClass]="review.sentiment.toLowerCase()">
-          Sentiment: {{ review.sentiment }}
+          {{ 'CORP_REVIEWS.sentiment' | translate }} {{ ('SENTIMENT.' + review.sentiment) | translate }}
         </span>
       </div>
       
@@ -44,20 +44,20 @@
 
   <!-- Pagination -->
   <div class="pagination-controls" *ngIf="totalPages >= 0 && !isLoading">
-      <button class="btn-page" (click)="prevPage()" [disabled]="pageNumber === 0">← Previous</button>
-      <span class="page-info">Page {{ pageNumber + 1 }} of {{ totalPages }}</span>
-      <button class="btn-page" (click)="nextPage()" [disabled]="pageNumber >= totalPages - 1">Next →</button>
+      <button class="btn-page" (click)="prevPage()" [disabled]="pageNumber === 0">{{ 'COMMON.prevPage' | translate }}</button>
+      <span class="page-info">{{ 'COMMON.pagination' | translate: { current: pageNumber + 1, total: totalPages } }}</span>
+      <button class="btn-page" (click)="nextPage()" [disabled]="pageNumber >= totalPages - 1">{{ 'COMMON.nextPage' | translate }}</button>
   
         <div class="jump-to-page">
-            <input type="number" #pageInput min="1" [max]="totalPages" placeholder="Go to..." (keyup.enter)="goToPage(pageInput.value)" class="page-input">
-            <button class="btn-page" (click)="goToPage(pageInput.value)">Go</button>
+            <input type="number" #pageInput min="1" [max]="totalPages" [placeholder]="'COMMON.goToPage' | translate" (keyup.enter)="goToPage(pageInput.value)" class="page-input">
+            <button class="btn-page" (click)="goToPage(pageInput.value)">{{ 'COMMON.goTo' | translate }}</button>
         </div>
     </div>
 
   <div class="empty-state" *ngIf="!isLoading && reviews.length === 0">
     <div class="empty-icon">⭐</div>
-    <h3 *ngIf="!selectedStoreId">No store selected</h3>
-    <h3 *ngIf="selectedStoreId">No reviews yet</h3>
-    <p *ngIf="selectedStoreId">When customers review your products, their feedback will appear here.</p>
+    <h3 *ngIf="!selectedStoreId">{{ 'CORP_REVIEWS.noStore' | translate }}</h3>
+    <h3 *ngIf="selectedStoreId">{{ 'CORP_REVIEWS.empty' | translate }}</h3>
+    <p *ngIf="selectedStoreId">{{ 'CORP_REVIEWS.emptyDesc' | translate }}</p>
   </div>
 </div>

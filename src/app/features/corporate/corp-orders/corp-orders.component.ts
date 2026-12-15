@@ -10,6 +10,7 @@ import { Store } from '../../../shared/models/store';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
+import { extractErrorMessage } from '../../../core/utils/error.util';
 
 @Component({
   selector: 'app-corp-orders',
@@ -61,7 +62,7 @@ export class CorpOrdersComponent implements OnInit {
     this.isLoading = true;
     this.orderService.getStoreOrders(this.selectedStoreId, { pageNumber: this.pageNumber, pageSize: this.pageSize }).pipe(
       catchError(() => {
-        this.toastService.showError('Failed to load store orders.');
+        this.toastService.showError('CORP_ORDERS.loadError');
         this.isLoading = false;
         return of(null);
       })
@@ -104,13 +105,13 @@ export class CorpOrdersComponent implements OnInit {
 
     this.shipmentService.initialize(request).pipe(
       catchError(err => {
-        this.toastService.showError('Failed to initialize shipment. ' + (err.error?.exception?.message || ''));
+        this.toastService.showError(extractErrorMessage(err, 'CORP_ORDERS.shipmentError'));
         this.isInitializingShipment = false;
         return of(null);
       })
     ).subscribe(shipment => {
       if (shipment) {
-        this.toastService.showSuccess('Shipment initialized successfully.');
+        this.toastService.showSuccess('CORP_ORDERS.shipmentCreated');
         this.closeShipmentModal();
         this.loadOrders();
       }
@@ -122,12 +123,12 @@ export class CorpOrdersComponent implements OnInit {
     if (!order.id || !this.selectedStoreId) return;
     this.orderService.updateSubOrderStatus(order.id, newStatus, this.selectedStoreId).pipe(
       catchError(err => {
-        this.toastService.showError('Failed to update status. ' + (err.error?.exception?.message || ''));
+        this.toastService.showError(extractErrorMessage(err, 'CORP_ORDERS.updateError'));
         return of(null);
       })
     ).subscribe(updated => {
       if (updated) {
-        this.toastService.showSuccess(`Order status updated to ${newStatus}.`);
+        this.toastService.showSuccess('CORP_ORDERS.updated');
         this.loadOrders();
       }
     });

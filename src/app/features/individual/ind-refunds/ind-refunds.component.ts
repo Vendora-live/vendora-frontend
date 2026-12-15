@@ -36,7 +36,7 @@ export class IndRefundsComponent implements OnInit {
     this.isLoading = true;
     this.refundService.getMyRequests({ pageNumber: this.pageNumber, pageSize: this.pageSize }).pipe(
       catchError(() => {
-        this.toastService.showError('Failed to load refund requests.');
+        this.toastService.showError('MY_REFUNDS.loadError');
         this.isLoading = false;
         return of(null);
       })

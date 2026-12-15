@@ -1,5 +1,5 @@
 <!-- ── Floating Action Button ── -->
-<button class="chat-fab" (click)="toggleChat()" [class.open]="isOpen" aria-label="Toggle AI Assistant">
+<button class="chat-fab" (click)="toggleChat()" [class.open]="isOpen" [attr.aria-label]="'CHATBOT.toggle' | translate">
   @if (!isOpen) {
     <span class="fab-icon">🤖</span>
   } @else {
@@ -22,18 +22,18 @@
   <!-- Header -->
   <div class="chat-header">
     <div class="header-info">
-      <button class="history-toggle" (click)="toggleSidebar()" title="Chat History">
+      <button class="history-toggle" (click)="toggleSidebar()" [title]="'CHAT_HISTORY.title' | translate">
         ☰
       </button>
       <span class="ai-dot" [class.pulsing]="isTyping"></span>
       <div class="header-text">
-        <h4>AI Data Assistant</h4>
+        <h4>{{ 'CHATBOT.title' | translate }}</h4>
         <span class="header-sub">{{ headerSubtitle }}</span>
       </div>
     </div>
     <div class="header-right">
       <span class="guardrail-badge">🛡</span>
-      <button class="close-btn" (click)="closeChat()" aria-label="Close">✕</button>
+      <button class="close-btn" (click)="closeChat()" [attr.aria-label]="'COMMON.close' | translate">✕</button>
     </div>
   </div>
 
@@ -46,11 +46,11 @@
         <div class="welcome-row">
           <div class="ai-avatar">AI</div>
           <div class="welcome-bubble">
-            Hello <strong>{{ displayName }}</strong>! Query your store data in natural language.
+            {{ 'CHATBOT.hello' | translate }} <strong>{{ displayName }}</strong>! {{ 'CHATBOT.intro' | translate }}
           </div>
         </div>
         <div class="example-section">
-          <p class="example-label">Example questions:</p>
+          <p class="example-label">{{ 'CHATBOT.examples' | translate }}</p>
           <div class="example-grid">
             @for (q of exampleQuestions; track q) {
               <button class="example-chip" (click)="useExample(q)">{{ q }}</button>
@@ -98,7 +98,7 @@
             <!-- Export Dropdown — below chart -->
             @if (msg.chartUrl || (msg.barItems && msg.barItems.length > 0)) {
               <div class="export-wrap">
-                <button class="export-trigger" (click)="toggleExportMenu($index); $event.stopPropagation()" title="Export chart">
+                <button class="export-trigger" (click)="toggleExportMenu($index); $event.stopPropagation()" [title]="'CHATBOT.export' | translate">
                   ⤓
                 </button>
                 @if (exportOpenIdx === $index) {
@@ -112,7 +112,7 @@
                       </button>
                     }
                     <button class="export-item pdf" (click)="exportPdf(msg, $index)">
-                      <span>📊</span> PDF (chart image)
+                      <span>📊</span> {{ 'CHATBOT.pdf' | translate }}
                     </button>
                   </div>
                 }
@@ -124,7 +124,7 @@
               <div class="sql-block">
                 <div class="sql-block-header">
                   <span class="sql-icon">⚡</span>
-                  <span class="sql-label">SQL Query</span>
+                  <span class="sql-label">{{ 'CHATBOT.sql' | translate }}</span>
                 </div>
                 <pre class="sql-code">{{ msg.sqlQuery }}</pre>
               </div>
@@ -154,8 +154,8 @@
                   </button>
                 }
                 <!-- Return to start menu -->
-                <button class="suggestion-chip menu-chip" (click)="clearChat()" title="Clear chat history and go back to start">
-                  <span>🏠</span> Return to Start Menu
+                <button class="suggestion-chip menu-chip" (click)="clearChat()" [title]="'CHATBOT.clear' | translate">
+                  <span>🏠</span> {{ 'CHATBOT.start' | translate }}
                 </button>
               </div>
             }
@@ -225,7 +225,7 @@
               <!-- Suggestion (green box) -->
               @if (msg.guardrailDetail.suggestion) {
                 <div class="gr-suggestion">
-                  <strong>Instead, I can do this:</strong>
+                  <strong>{{ 'CHATBOT.instead' | translate }}</strong>
                   <p>{{ msg.guardrailDetail.suggestion }}</p>
                 </div>
               }
@@ -265,7 +265,7 @@
           <!-- Admin: Live agent stream -->
           <div class="typing-bubble stream-bubble">
             <span class="stream-icon">{{ streamStep?.icon }}</span>
-            <span class="stream-text">{{ streamStep?.label }}</span>
+            <span class="stream-text">{{ (streamStep?.label || '') | translate }}</span>
             <span class="stream-cursor">▌</span>
           </div>
         } @else {
@@ -292,7 +292,7 @@
       [(ngModel)]="userInput"
       (keydown)="onKeyDown($event)"
       (input)="autoResize($event)"
-      placeholder="Type your question..."
+      [placeholder]="'CHATBOT.placeholder' | translate"
       [disabled]="isTyping"
       maxlength="500"
       rows="1">

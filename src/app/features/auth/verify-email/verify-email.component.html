@@ -9,17 +9,17 @@
         <span class="auth-brand-name">Vendora</span>
       </div>
 
-      <h1>Verify your<br><span>email address.</span></h1>
-      <p>Please wait a moment while we verify your email to secure your account.</p>
+      <h1>{{ 'VERIFY_EMAIL.hero1' | translate }}<br><span>{{ 'VERIFY_EMAIL.hero2' | translate }}</span></h1>
+      <p>{{ 'VERIFY_EMAIL.heroDesc' | translate }}</p>
 
       <div class="auth-feature-pills">
         <div class="auth-pill">
           <span class="auth-pill-icon">✅</span>
-          <span>Unlock all platform features</span>
+          <span>{{ 'VERIFY_EMAIL.benefit1' | translate }}</span>
         </div>
         <div class="auth-pill">
           <span class="auth-pill-icon">🛡️</span>
-          <span>Enhanced account security</span>
+          <span>{{ 'VERIFY_EMAIL.benefit2' | translate }}</span>
         </div>
       </div>
 
@@ -36,30 +36,30 @@
     </a>
 
     <div class="auth-lang-toggle">
-      <a routerLink="/products" class="auth-back-link">← Browse Products</a>
+      <a routerLink="/products" class="auth-back-link">{{ 'VERIFY_EMAIL.browse' | translate }}</a>
     </div>
 
     <div class="auth-card-header">
-      <h2>Email Verification ✉️</h2>
-      <p>We are checking your verification link.</p>
+      <h2>{{ 'VERIFY_EMAIL.title' | translate }} ✉️</h2>
+      <p>{{ 'VERIFY_EMAIL.subtitle' | translate }}</p>
     </div>
 
     @if (isVerifying) {
       <div style="text-align: center; color: var(--text-secondary); margin: 32px 0;">
         <span class="spinner" style="width: 24px; height: 24px; border-width: 3px; border-top-color: var(--primary);"></span>
-        <p style="margin-top: 16px;">Verifying your email, please wait...</p>
+        <p style="margin-top: 16px;">{{ 'VERIFY_EMAIL.verifying' | translate }}</p>
       </div>
     } @else {
       @if (message) {
-        <div class="success-banner">{{ message }}</div>
+        <div class="success-banner">{{ message | translate }}</div>
       }
 
       @if (errorMessage) {
-        <div class="error-banner">{{ errorMessage }}</div>
+        <div class="error-banner">{{ errorMessage | translate }}</div>
       }
 
       <div style="text-align: center; margin-top: 24px;">
-        <button routerLink="/login" class="login-btn">Go to Sign In →</button>
+        <button routerLink="/login" class="login-btn">{{ 'VERIFY_EMAIL.goSignIn' | translate }}</button>
       </div>
     }
 

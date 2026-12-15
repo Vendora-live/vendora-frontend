@@ -5,11 +5,12 @@ import { ShipmentService } from '../../core/services/shipment.service';
 import { DtoShipment, ShipmentStatus } from '../../shared/models/shipment';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-tracking',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [TranslateModule, CommonModule, RouterModule],
   templateUrl: './tracking.component.html',
   styleUrl: './tracking.component.css'
 })
@@ -27,7 +28,7 @@ export class TrackingComponent implements OnInit {
     if (this.trackingNumber) {
       this.loadShipment(this.trackingNumber);
     } else {
-      this.error = 'No tracking number provided.';
+      this.error = 'TRACKING.noNumber';
       this.isLoading = false;
     }
   }
@@ -35,7 +36,7 @@ export class TrackingComponent implements OnInit {
   loadShipment(trackingNumber: string): void {
     this.shipmentService.track(trackingNumber).pipe(
       catchError(err => {
-        this.error = 'Unable to find shipment. Please check your tracking number.';
+        this.error = 'TRACKING.notFound';
         this.isLoading = false;
         return of(null);
       })

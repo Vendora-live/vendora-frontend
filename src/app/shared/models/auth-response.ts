@@ -19,4 +19,9 @@ export interface DtoTwoFactorSetupResponse {
 
 export interface DtoTwoFactorStatusResponse {
     enabled: boolean;
+    recoveryCodesLeft: number;
+}
+
+export interface DtoRecoveryCodesResponse {
+    recoveryCodes: string[];
 }

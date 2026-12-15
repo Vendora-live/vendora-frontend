@@ -38,7 +38,7 @@ export class IndStoresComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error fetching stores', err);
-        this.errorMessage = 'Failed to load stores. Please try again later.';
+        this.errorMessage = 'STORES.loadError';
         this.isLoading = false;
       }
     });

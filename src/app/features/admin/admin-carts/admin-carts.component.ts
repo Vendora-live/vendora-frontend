@@ -2,14 +2,16 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CartService } from '../../../core/services/cart.service';
 import { DtoCart } from '../../../shared/models/cart';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-admin-carts',
-  imports: [CommonModule],
+  imports: [TranslateModule, CommonModule],
   templateUrl: './admin-carts.component.html',
   styleUrl: './admin-carts.component.css'
 })
 export class AdminCartsComponent implements OnInit {
+  private translate = inject(TranslateService);
   cartService = inject(CartService);
 
   carts: DtoCart[] = [];
@@ -37,7 +39,7 @@ export class AdminCartsComponent implements OnInit {
       },
       error: (err) => {
         console.error(err);
-        this.errorMessage = 'Failed to load carts.';
+        this.errorMessage = 'ADMIN_CARTS.loadError';
         this.isLoading = false;
       }
     });
@@ -47,14 +49,14 @@ export class AdminCartsComponent implements OnInit {
   nextPage(): void { if (this.pageNumber < this.totalPages - 1) { this.pageNumber++; this.fetchCarts(); } }
 
   deleteCart(cartId: number): void {
-    if (confirm(`Are you sure you want to delete cart ID: ${cartId}?`)) {
+    if (confirm(this.translate.instant('ADMIN_CARTS.deleteConfirm', { id: cartId }))) {
       this.cartService.adminDeleteCart(cartId).subscribe({
         next: () => {
           this.carts = this.carts.filter(c => c.id !== cartId);
         },
         error: (err) => {
           console.error(err);
-          alert('Failed to delete cart.');
+          alert(this.translate.instant('ADMIN_CARTS.deleteError'));
         }
       });
     }

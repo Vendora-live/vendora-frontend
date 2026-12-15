@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { catchError, of } from 'rxjs';
@@ -6,14 +6,16 @@ import { StoreService } from '../../../core/services/store.service';
 import { StoreReviewService } from '../../../core/services/store-review.service';
 import { Store, StoreRequest } from '../../../shared/models/store';
 import { DtoStoreScore } from '../../../shared/models/store-review';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-corp-dashboard',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [TranslateModule, CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './corp-dashboard.component.html',
   styleUrl: './corp-dashboard.component.css'
 })
 export class CorpDashboardComponent implements OnInit {
+  private translate = inject(TranslateService);
 
   store: Store | null = null;
   isLoading = false;
@@ -82,7 +84,7 @@ export class CorpDashboardComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error updating store', err);
-        alert('An error occurred while updating the store.');
+        alert(this.translate.instant('CORP_DASH.updateError'));
       }
     });
   }

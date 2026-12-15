@@ -1,7 +1,7 @@
 <div class="admin-users-container">
     <div class="page-header">
-        <h2>User Management</h2>
-        <p>Manage platform accounts, roles, and access statuses.</p>
+        <h2>{{ 'ADMIN_USERS.title' | translate }}</h2>
+        <p>{{ 'ADMIN_USERS.subtitle' | translate }}</p>
     </div>
 
     <!-- Email Search Bar -->
@@ -10,38 +10,38 @@
         <input
             type="text"
             class="search-input"
-            placeholder="Search by email..."
+            [placeholder]="'ADMIN_USERS.search' | translate"
             [value]="searchEmail"
             (input)="onSearchInput($any($event.target).value)"
         />
-        <button *ngIf="searchEmail" class="search-clear" (click)="clearSearch()" title="Clear search">✕</button>
+        <button *ngIf="searchEmail" class="search-clear" (click)="clearSearch()" [title]="'ADMIN_USERS.clear' | translate">✕</button>
     </div>
 
     <!-- Role Filter Tabs -->
     <div class="role-filter-bar" [class.dimmed]="searchEmail.trim()">
         <button class="role-tab" [ngClass]="{'active': selectedRole === 'ALL'}" (click)="setRoleFilter('ALL')" [disabled]="!!searchEmail.trim()">
-            👥 All
+            👥 {{ 'ADMIN_USERS.all' | translate }}
         </button>
         <button class="role-tab individual-tab" [ngClass]="{'active': selectedRole === 'INDIVIDUAL'}" (click)="setRoleFilter('INDIVIDUAL')" [disabled]="!!searchEmail.trim()">
-            👤 Individual
+            👤 {{ 'ROLE.INDIVIDUAL' | translate }}
         </button>
         <button class="role-tab corporate-tab" [ngClass]="{'active': selectedRole === 'CORPORATE'}" (click)="setRoleFilter('CORPORATE')" [disabled]="!!searchEmail.trim()">
-            🏢 Corporate
+            🏢 {{ 'ROLE.CORPORATE' | translate }}
         </button>
         <button class="role-tab admin-tab" [ngClass]="{'active': selectedRole === 'ADMIN'}" (click)="setRoleFilter('ADMIN')" [disabled]="!!searchEmail.trim()">
-            👑 Admin
+            👑 {{ 'ROLE.ADMIN' | translate }}
         </button>
     </div>
 
     <!-- Loading State -->
     <div *ngIf="isLoading" class="loading-state">
         <div class="spinner"></div>
-        <p>Loading users...</p>
+        <p>{{ 'ADMIN_USERS.loading' | translate }}</p>
     </div>
 
     <!-- Error State -->
     <div *ngIf="errorMessage" class="error-message">
-        <i class="icon">⚠️</i> {{ errorMessage }}
+        <i class="icon">⚠️</i> {{ errorMessage | translate }}
     </div>
 
     <!-- Users Grid -->
@@ -50,27 +50,27 @@
             <div class="user-card-header">
                 <div class="role-icon" [title]="user.roleType">{{ getRoleIcon(user.roleType) }}</div>
                 <span class="status-badge" [ngClass]="isUserActive(user) ? 'active' : 'suspended'">
-                    {{ isUserActive(user) ? 'Active' : 'Suspended' }}
+                    {{ isUserActive(user) ? ('STATUS.ACTIVE' | translate) : ('STATUS.SUSPENDED' | translate) }}
                 </span>
             </div>
             
             <div class="user-details">
                 <h3 class="user-email">{{ user.email }}</h3>
-                <p class="user-role">{{ user.roleType | titlecase }}</p>
-                <p class="user-meta" *ngIf="user.storeId">Store ID: {{ user.storeId }}</p>
+                <p class="user-role">{{ ('ROLE.' + user.roleType) | translate }}</p>
+                <p class="user-meta" *ngIf="user.storeId">{{ 'ADMIN_USERS.storeId' | translate }} {{ user.storeId }}</p>
             </div>
             
             <div class="action-footer">
                 <button class="status-btn" [ngClass]="isUserActive(user) ? 'btn-suspend' : 'btn-activate'"
                     (click)="toggleUserStatus(user)"
                     [disabled]="user.email === currentUserEmail || user.roleType === 'ADMIN'"
-                    [title]="user.email === currentUserEmail ? 'You cannot suspend your own account' : user.roleType === 'ADMIN' ? 'Admin accounts cannot be suspended' : ''">
-                    {{ isUserActive(user) ? 'Suspend' : 'Activate' }}
+                    [title]="user.email === currentUserEmail ? ('ADMIN_USERS.suspendSelf' | translate) : user.roleType === 'ADMIN' ? ('ADMIN_USERS.suspendAdmin' | translate) : ''">
+                    {{ isUserActive(user) ? ('ADMIN_USERS.suspend' | translate) : ('ADMIN_USERS.activate' | translate) }}
                 </button>
                 <button class="delete-btn"
                     (click)="deleteUser(user.id)"
                     [disabled]="user.email === currentUserEmail || user.roleType === 'ADMIN'"
-                    [title]="user.email === currentUserEmail ? 'You cannot delete your own account' : user.roleType === 'ADMIN' ? 'Admin accounts cannot be deleted' : ''">
+                    [title]="user.email === currentUserEmail ? ('ADMIN_USERS.deleteSelf' | translate) : user.roleType === 'ADMIN' ? ('ADMIN_USERS.deleteAdmin' | translate) : ''">
                     <i class="icon">🗑️</i>
                 </button>
             </div>
@@ -79,13 +79,13 @@
 
     <!-- Pagination -->
     <div class="pagination-controls" *ngIf="totalPages >= 0 && !isLoading && !errorMessage">
-        <button class="btn-page" (click)="prevPage()" [disabled]="pageNumber === 0">← Previous</button>
-        <span class="page-info">Page {{ pageNumber + 1 }} of {{ totalPages }}</span>
-        <button class="btn-page" (click)="nextPage()" [disabled]="pageNumber >= totalPages - 1">Next →</button>
+        <button class="btn-page" (click)="prevPage()" [disabled]="pageNumber === 0">{{ 'COMMON.prevPage' | translate }}</button>
+        <span class="page-info">{{ 'COMMON.pagination' | translate: { current: pageNumber + 1, total: totalPages } }}</span>
+        <button class="btn-page" (click)="nextPage()" [disabled]="pageNumber >= totalPages - 1">{{ 'COMMON.nextPage' | translate }}</button>
     
         <div class="jump-to-page">
-            <input type="number" #pageInput min="1" [max]="totalPages" placeholder="Go to..." (keyup.enter)="goToPage(pageInput.value)" class="page-input">
-            <button class="btn-page" (click)="goToPage(pageInput.value)">Go</button>
+            <input type="number" #pageInput min="1" [max]="totalPages" [placeholder]="'COMMON.goToPage' | translate" (keyup.enter)="goToPage(pageInput.value)" class="page-input">
+            <button class="btn-page" (click)="goToPage(pageInput.value)">{{ 'COMMON.goTo' | translate }}</button>
         </div>
     </div>
 </div>

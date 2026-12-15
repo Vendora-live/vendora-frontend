@@ -15,7 +15,7 @@
     <div class="order-header-card">
       <div class="header-main">
         <h2>{{ 'ORDER_DETAIL.orderNumber' | translate: {id: order.id} }}</h2>
-        <span class="status-badge" [ngClass]="getStatusClass(order.status)">{{ order.status }}</span>
+        <span class="status-badge" [ngClass]="getStatusClass(order.status)">{{ ('STATUS.' + order.status) | translate }}</span>
       </div>
       <div class="header-meta">
         <div class="meta-item">
@@ -39,7 +39,7 @@
             <span class="store-icon">🏪</span>
             <span class="store-name">{{ 'ORDER_DETAIL.soldBy' | translate }} <strong>{{ sub.storeName }}</strong></span>
           </div>
-          <span class="status-badge narrow" [ngClass]="getStatusClass(sub.status)">{{ sub.status }}</span>
+          <span class="status-badge narrow" [ngClass]="getStatusClass(sub.status)">{{ ('STATUS.' + sub.status) | translate }}</span>
         </div>
 
         <div class="package-tracking" *ngIf="shipmentsMap[sub.id!] as shipment">
@@ -54,7 +54,7 @@
             </div>
             <div class="track-item">
               <span class="label">{{ 'ORDER_DETAIL.currentStatus' | translate }}</span>
-              <span class="value status-text" [ngClass]="getStatusClass(shipment.status)">{{ shipment.status }}</span>
+              <span class="value status-text" [ngClass]="getStatusClass(shipment.status)">{{ ('STATUS.' + shipment.status) | translate }}</span>
             </div>
           </div>
         </div>
@@ -95,7 +95,7 @@
                 <span class="status-badge narrow"
                       *ngIf="refundRequestsMap[item.id] as refund"
                       [ngClass]="getRefundStatusClass(refund.status)">
-                  ↩️ {{ refund.status }}
+                  ↩️ {{ ('STATUS.' + refund.status) | translate }}
                 </span>
               </ng-container>
             </div>

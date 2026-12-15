@@ -6,11 +6,12 @@ import { DtoAuditLog } from '../../../shared/models/audit-log';
 import { RestPageableRequest } from '../../../shared/models/pageable';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-admin-audit-logs',
   standalone: true,
-  imports: [CommonModule],
+  imports: [TranslateModule, CommonModule],
   templateUrl: './admin-audit-logs.component.html',
   styleUrl: './admin-audit-logs.component.css'
 })
@@ -41,7 +42,7 @@ export class AdminAuditLogsComponent implements OnInit {
 
     this.auditService.getAuditLogs(request).pipe(
         catchError(() => {
-            this.toastService.showError('Failed to load audit logs.');
+            this.toastService.showError('ADMIN_LOGS.loadError');
             return of(null);
         })
     ).subscribe(response => {

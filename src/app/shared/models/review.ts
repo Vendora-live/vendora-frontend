@@ -9,7 +9,6 @@ export enum Sentiment {
 export interface DtoReview extends BaseDto {
   productId: number;
   productName?: string;
-  userId?: number;
   /** Masked by the backend, e.g. "F*** D***". */
   reviewerName?: string;
   starRating: number;

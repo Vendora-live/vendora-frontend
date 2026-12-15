@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ChatHistoryService, ChatHistoryItem } from '../../../core/services/chat-history.service';
 import { LucideAngularModule, History, Pencil, Trash2, Plus, X, Search, MessageSquare, Clock, Check } from 'lucide-angular';
+import { TranslateModule } from '@ngx-translate/core';
 
 interface GroupedHistory {
     label: string;
@@ -12,7 +13,7 @@ interface GroupedHistory {
 @Component({
     selector: 'app-chat-history-sidebar',
     standalone: true,
-    imports: [CommonModule, FormsModule, LucideAngularModule],
+    imports: [TranslateModule, CommonModule, FormsModule, LucideAngularModule],
     templateUrl: './chat-history-sidebar.component.html',
     styleUrls: ['./chat-history-sidebar.component.css']
 })

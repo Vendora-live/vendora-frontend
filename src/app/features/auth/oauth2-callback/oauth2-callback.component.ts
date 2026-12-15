@@ -1,10 +1,14 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
 import { AuthService } from '../../../core/services/auth.service';
+import { homeRouteForRole } from '../../../core/utils/role-route.util';
+import { extractErrorMessage } from '../../../core/utils/error.util';
 
 @Component({
     selector: 'app-oauth2-callback',
-    imports: [],
+    imports: [FormsModule, TranslateModule],
     templateUrl: './oauth2-callback.component.html',
     styleUrl: './oauth2-callback.component.css'
 })
@@ -14,6 +18,12 @@ export class OAuth2CallbackComponent implements OnInit {
     private authService = inject(AuthService);
 
     error: string | null = null;
+
+    // Google login with 2FA: backend holds the pending token in an HttpOnly cookie.
+    twoFactorRequired = false;
+    code = '';
+    isLoading = false;
+    codeError: string | null = null;
 
     ngOnInit(): void {
         const params = this.route.snapshot.queryParamMap;
@@ -25,20 +35,39 @@ export class OAuth2CallbackComponent implements OnInit {
             return;
         }
 
+        if (params.get('twoFactor') === 'required') {
+            this.twoFactorRequired = true;
+            return;
+        }
+
         if (params.get('loginSuccess') === 'true') {
             // Cookies are already set by the backend — sync prefs to localStorage
             this.authService.applyOAuth2Login();
-
-            const role = this.authService.getRole();
-            if (role === 'ADMIN') {
-                this.router.navigate(['/admin/dashboard']);
-            } else if (role === 'CORPORATE') {
-                this.router.navigate(['/corporate/dashboard']);
-            } else {
-                this.router.navigate(['/individual/products']);
-            }
+            this.navigateByRole();
         } else {
             this.router.navigate(['/login']);
         }
+    }
+
+    onVerifyTotp(): void {
+        const code = this.code.trim();
+        if (!code || this.isLoading) return;
+        this.isLoading = true;
+        this.codeError = null;
+        this.authService.verifyTotp(null, code).subscribe({
+            next: () => {
+                this.isLoading = false;
+                this.navigateByRole();
+            },
+            error: err => {
+                this.isLoading = false;
+                this.codeError = extractErrorMessage(err, 'AUTH_MSG.codeError');
+                this.code = '';
+            }
+        });
+    }
+
+    private navigateByRole(): void {
+        this.router.navigate([homeRouteForRole(this.authService.getRole())]);
     }
 }

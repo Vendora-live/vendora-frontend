@@ -1,12 +1,12 @@
 <div class="analytics-container">
   <div class="page-header">
-    <h2>Spending Analytics</h2>
-    <p class="header-sub">Insights into your purchasing habits and spending patterns.</p>
+    <h2>{{ 'SPENDING.title' | translate }}</h2>
+    <p class="header-sub">{{ 'SPENDING.subtitle' | translate }}</p>
   </div>
 
   <div class="loader" *ngIf="isLoading">
     <div class="spinner"></div>
-    <p>Crunching your numbers...</p>
+    <p>{{ 'SPENDING.loading' | translate }}</p>
   </div>
 
   <ng-container *ngIf="!isLoading">
@@ -16,28 +16,28 @@
         <span class="stat-icon">💰</span>
         <div class="stat-info">
           <span class="stat-value">{{ totalSpent | currency:'TRY':'₺':'1.0-0' }}</span>
-          <span class="stat-label">Total Spent</span>
+          <span class="stat-label">{{ 'SPENDING.totalSpent' | translate }}</span>
         </div>
       </div>
       <div class="stat-card">
         <span class="stat-icon">📦</span>
         <div class="stat-info">
           <span class="stat-value">{{ totalOrders }}</span>
-          <span class="stat-label">Orders</span>
+          <span class="stat-label">{{ 'SPENDING.orders' | translate }}</span>
         </div>
       </div>
       <div class="stat-card">
         <span class="stat-icon">📊</span>
         <div class="stat-info">
           <span class="stat-value">{{ avgOrderValue | currency:'TRY':'₺':'1.0-0' }}</span>
-          <span class="stat-label">Avg. Order</span>
+          <span class="stat-label">{{ 'SPENDING.avgOrder' | translate }}</span>
         </div>
       </div>
       <div class="stat-card highlight">
         <span class="stat-icon">🔥</span>
         <div class="stat-info">
           <span class="stat-value">{{ last30DaysSpent | currency:'TRY':'₺':'1.0-0' }}</span>
-          <span class="stat-label">Last 30 Days</span>
+          <span class="stat-label">{{ 'SPENDING.last30' | translate }}</span>
         </div>
       </div>
     </div>
@@ -45,7 +45,7 @@
     <!-- Charts Row -->
     <div class="charts-row" *ngIf="orders.length > 0">
       <div class="chart-card wide">
-        <h3 class="chart-title">Monthly Spending Trend</h3>
+        <h3 class="chart-title">{{ 'SPENDING.trend' | translate }}</h3>
         <div class="chart-wrapper">
           <canvas #monthlyChart></canvas>
         </div>
@@ -54,13 +54,13 @@
 
     <div class="charts-row" *ngIf="orders.length > 0">
       <div class="chart-card">
-        <h3 class="chart-title">Spending by Store</h3>
+        <h3 class="chart-title">{{ 'SPENDING.byStore' | translate }}</h3>
         <div class="chart-wrapper doughnut">
           <canvas #categoryChart></canvas>
         </div>
       </div>
       <div class="chart-card">
-        <h3 class="chart-title">Top Stores</h3>
+        <h3 class="chart-title">{{ 'SPENDING.topStores' | translate }}</h3>
         <div class="chart-wrapper">
           <canvas #storeChart></canvas>
         </div>
@@ -69,14 +69,14 @@
 
     <!-- Top Stores Table -->
     <div class="table-card" *ngIf="storeData.length > 0">
-      <h3 class="chart-title">Store Breakdown</h3>
+      <h3 class="chart-title">{{ 'SPENDING.breakdown' | translate }}</h3>
       <table class="data-table">
         <thead>
           <tr>
             <th>#</th>
-            <th>Store</th>
-            <th>Orders</th>
-            <th>Total Spent</th>
+            <th>{{ 'SPENDING.store' | translate }}</th>
+            <th>{{ 'SPENDING.orders' | translate }}</th>
+            <th>{{ 'SPENDING.totalSpent' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -93,8 +93,8 @@
     <!-- Empty -->
     <div class="empty-state" *ngIf="orders.length === 0">
       <div class="empty-icon">📊</div>
-      <h3>No Data Yet</h3>
-      <p>Once you have delivered orders, your spending analytics will appear here.</p>
+      <h3>{{ 'SPENDING.noData' | translate }}</h3>
+      <p>{{ 'SPENDING.noDataDesc' | translate }}</p>
     </div>
   </ng-container>
 </div>

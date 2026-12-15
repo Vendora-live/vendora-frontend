@@ -1,0 +1,28 @@
+:host {
+  --tf-accent: var(--corp-accent, #6366f1);
+}
+
+.security-container {
+  padding: 1rem;
+  max-width: 640px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.page-header h2 {
+  font-size: 2rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 0.25rem;
+  letter-spacing: -0.02em;
+}
+
+.page-header p {
+  color: var(--text-secondary);
+  margin: 0;
+  font-size: 1rem;
+}

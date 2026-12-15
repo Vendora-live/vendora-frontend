@@ -3,14 +3,14 @@
   <!-- Page Header -->
   <div class="page-header">
     <div class="header-icon">🏢</div>
-    <h2>Become a Corporate Seller</h2>
-    <p>Upgrade your account to a corporate seller and open your own store on our platform.</p>
+    <h2>{{ 'APPLY.title' | translate }}</h2>
+    <p>{{ 'APPLY.subtitle' | translate }}</p>
   </div>
 
   <!-- Loading State -->
   <div *ngIf="isLoading" class="loading-state">
     <div class="spinner"></div>
-    <p>Checking your application status...</p>
+    <p>{{ 'APPLY.checking' | translate }}</p>
   </div>
 
   <div *ngIf="!isLoading">
@@ -20,66 +20,66 @@
       <div class="status-card-header">
         <span class="status-icon">{{ getStatusIcon() }}</span>
         <div>
-          <h3>Application Status</h3>
-          <span class="status-badge" [ngClass]="getStatusClass()">{{ existingRequest.status }}</span>
+          <h3>{{ 'APPLY.status' | translate }}</h3>
+          <span class="status-badge" [ngClass]="getStatusClass()">{{ ('STATUS.' + existingRequest.status) | translate }}</span>
         </div>
       </div>
 
       <div class="status-details">
         <div class="detail-row">
-          <span class="detail-label">Company Name</span>
+          <span class="detail-label">{{ 'APPLY.company' | translate }}</span>
           <span class="detail-value">{{ existingRequest.companyName }}</span>
         </div>
         <div class="detail-row">
-          <span class="detail-label">Your Reason</span>
+          <span class="detail-label">{{ 'APPLY.reason' | translate }}</span>
           <span class="detail-value">{{ existingRequest.reason }}</span>
         </div>
         <div class="detail-row" *ngIf="existingRequest.adminNote">
-          <span class="detail-label">Admin Note</span>
+          <span class="detail-label">{{ 'APPLY.adminNote' | translate }}</span>
           <span class="detail-value admin-note">{{ existingRequest.adminNote }}</span>
         </div>
       </div>
 
       <!-- Approved message -->
       <div *ngIf="existingRequest.status === 'APPROVED'" class="result-banner approved-banner">
-        🎉 Congratulations! Your corporate application has been approved. Your store has been created automatically. Please log out and log back in to access your Corporate Dashboard.
+        🎉 {{ 'APPLY.approved' | translate }}
       </div>
 
       <!-- Rejected message -->
       <div *ngIf="existingRequest.status === 'REJECTED'" class="result-banner rejected-banner">
-        ❌ Unfortunately your application was rejected. Please review the admin note above and contact support if you have questions.
+        ❌ {{ 'APPLY.rejected' | translate }}
       </div>
 
       <!-- Pending message -->
       <div *ngIf="existingRequest.status === 'PENDING'" class="result-banner pending-banner">
-        ⏳ Your application is under review. We'll notify you once a decision has been made. This usually takes 1–2 business days.
+        ⏳ {{ 'APPLY.pending' | translate }}
       </div>
     </div>
 
     <!-- Application Form (only show if no existing request) -->
     <div *ngIf="!existingRequest" class="apply-form-card">
-      <h3>Submit Your Application</h3>
-      <p class="form-subtitle">Fill in the details below. Our admin team will review your request promptly.</p>
+      <h3>{{ 'APPLY.formTitle' | translate }}</h3>
+      <p class="form-subtitle">{{ 'APPLY.formDesc' | translate }}</p>
 
       <!-- Error Banner -->
       <div *ngIf="errorMessage" class="error-banner">
-        <i>⚠️</i> {{ errorMessage }}
+        <i>⚠️</i> {{ errorMessage | translate }}
       </div>
 
       <!-- Success Banner -->
       <div *ngIf="successMessage" class="success-banner">
-        <i>✅</i> {{ successMessage }}
+        <i>✅</i> {{ successMessage | translate }}
       </div>
 
       <form (ngSubmit)="submitApplication()" #applyForm="ngForm">
 
         <div class="form-group">
-          <label for="companyName">Company / Store Name</label>
+          <label for="companyName">{{ 'APPLY.companyLabel' | translate }}</label>
           <input
             id="companyName"
             type="text"
             class="form-control"
-            placeholder="e.g. Acme Electronics"
+            [placeholder]="'APPLY.companyPlaceholder' | translate"
             [(ngModel)]="companyName"
             name="companyName"
             required
@@ -88,11 +88,11 @@
         </div>
 
         <div class="form-group">
-          <label for="reason">Why do you want to become a corporate seller?</label>
+          <label for="reason">{{ 'APPLY.why' | translate }}</label>
           <textarea
             id="reason"
             class="form-control"
-            placeholder="Briefly describe your business and why you'd like to sell on our platform..."
+            [placeholder]="'APPLY.whyPlaceholder' | translate"
             [(ngModel)]="reason"
             name="reason"
             required
@@ -107,9 +107,9 @@
           class="submit-btn"
           [disabled]="isSubmitting || !companyName.trim() || !reason.trim()"
         >
-          <span *ngIf="!isSubmitting">🚀 Submit Application</span>
+          <span *ngIf="!isSubmitting">🚀 {{ 'APPLY.submit' | translate }}</span>
           <span *ngIf="isSubmitting" class="submitting">
-            <span class="btn-spinner"></span> Submitting...
+            <span class="btn-spinner"></span> {{ 'APPLY.submitting' | translate }}
           </span>
         </button>
       </form>
@@ -117,27 +117,27 @@
 
     <!-- Benefits Section -->
     <div class="benefits-section" *ngIf="!existingRequest">
-      <h3>What you get as a Corporate Seller</h3>
+      <h3>{{ 'APPLY.benefits' | translate }}</h3>
       <div class="benefits-grid">
         <div class="benefit-card">
           <div class="benefit-icon">🏪</div>
-          <h4>Your Own Store</h4>
-          <p>Get a dedicated storefront to showcase and sell your products.</p>
+          <h4>{{ 'APPLY.b1' | translate }}</h4>
+          <p>{{ 'APPLY.b1Desc' | translate }}</p>
         </div>
         <div class="benefit-card">
           <div class="benefit-icon">📦</div>
-          <h4>Inventory Management</h4>
-          <p>Manage your products and stock levels with powerful tools.</p>
+          <h4>{{ 'APPLY.b2' | translate }}</h4>
+          <p>{{ 'APPLY.b2Desc' | translate }}</p>
         </div>
         <div class="benefit-card">
           <div class="benefit-icon">📊</div>
-          <h4>Sales Analytics</h4>
-          <p>Track performance with detailed sales and revenue analytics.</p>
+          <h4>{{ 'APPLY.b3' | translate }}</h4>
+          <p>{{ 'APPLY.b3Desc' | translate }}</p>
         </div>
         <div class="benefit-card">
           <div class="benefit-icon">⭐</div>
-          <h4>Customer Reviews</h4>
-          <p>Build trust with verified customer reviews for your products.</p>
+          <h4>{{ 'APPLY.b4' | translate }}</h4>
+          <p>{{ 'APPLY.b4Desc' | translate }}</p>
         </div>
       </div>
     </div>

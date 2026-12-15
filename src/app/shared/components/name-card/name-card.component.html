@@ -1,0 +1,17 @@
+<form class="name-card" (ngSubmit)="save()">
+  <h3>{{ 'CORP.nameTitle' | translate }}</h3>
+  <div class="name-fields">
+    <label>
+      {{ 'PROFILE.firstName' | translate }}
+      <input type="text" name="firstName" [(ngModel)]="firstName" maxlength="50" autocomplete="given-name">
+    </label>
+    <label>
+      {{ 'PROFILE.lastName' | translate }}
+      <input type="text" name="lastName" [(ngModel)]="lastName" maxlength="50" autocomplete="family-name">
+    </label>
+  </div>
+  @if (error) { <p class="name-error" role="alert">{{ error }}</p> }
+  <button type="submit" [disabled]="!valid || saving">
+    {{ (saving ? 'COMMON.saving' : 'COMMON.save') | translate }}
+  </button>
+</form>

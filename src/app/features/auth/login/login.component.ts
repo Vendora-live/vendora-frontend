@@ -27,7 +27,8 @@ export class LoginComponent implements OnInit {
   });
 
   totpForm = this.fb.group({
-    code: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6), Validators.pattern(/^\d{6}$/)]]
+    // 6-digit TOTP or recovery code (xxxx-xxxx)
+    code: ['', [Validators.required, Validators.pattern(/^(\d{6}|[a-z0-9]{4}[- ]?[a-z0-9]{4})$/i)]]
   });
 
   isLoading = false;
@@ -66,7 +67,7 @@ export class LoginComponent implements OnInit {
         },
         error: (err) => {
           this.isLoading = false;
-          this.loginError = extractErrorMessage(err, 'Login failed. Please check your credentials.');
+          this.loginError = extractErrorMessage(err, 'AUTH_MSG.loginError');
           this.loginForm.reset();
         }
       });
@@ -86,7 +87,7 @@ export class LoginComponent implements OnInit {
         },
         error: (err) => {
           this.isLoading = false;
-          this.loginError = extractErrorMessage(err, 'Invalid code. Please try again.');
+          this.loginError = extractErrorMessage(err, 'AUTH_MSG.codeError');
           this.totpForm.reset();
         }
       });

@@ -1,7 +1,7 @@
 <div class="admin-page-container">
     <div class="page-header">
-        <h2>Cart Management</h2>
-        <p>Monitor and manage user carts across the platform.</p>
+        <h2>{{ 'ADMIN_CARTS.title' | translate }}</h2>
+        <p>{{ 'ADMIN_CARTS.subtitle' | translate }}</p>
     </div>
 
     @if(isLoading) {
@@ -11,7 +11,7 @@
     }
 
     @if(errorMessage) {
-    <div class="error-banner">{{ errorMessage }}</div>
+    <div class="error-banner">{{ errorMessage | translate }}</div>
     }
 
     @if(!isLoading && !errorMessage) {
@@ -20,12 +20,12 @@
             <table class="admin-table">
                 <thead>
                     <tr>
-                        <th>Cart ID</th>
-                        <th>User ID</th>
-                        <th>Total Items</th>
-                        <th>Total Price</th>
-                        <th>Last Updated</th>
-                        <th>Actions</th>
+                        <th>{{ 'ADMIN_CARTS.cartId' | translate }}</th>
+                        <th>{{ 'ADMIN_CARTS.userId' | translate }}</th>
+                        <th>{{ 'ADMIN_CARTS.totalItems' | translate }}</th>
+                        <th>{{ 'ADMIN_CARTS.totalPrice' | translate }}</th>
+                        <th>{{ 'ADMIN_CARTS.updated' | translate }}</th>
+                        <th>{{ 'ADMIN_CARTS.actions' | translate }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -37,13 +37,13 @@
                         <td class="price-col">{{ cart.totalPrice | currency:'TRY':'₺' }}</td>
                         <td class="date-col">{{ (cart.updateTime | date:'medium') || 'N/A' }}</td>
                         <td class="actions-col">
-                            <button class="action-btn delete" (click)="deleteCart(cart.id)" title="Delete Cart">🗑️ Delete</button>
+                            <button class="action-btn delete" (click)="deleteCart(cart.id)" [title]="'ADMIN_CARTS.deleteCart' | translate">🗑️ {{ 'COMMON.delete' | translate }}</button>
                         </td>
                     </tr>
                     }
                     @if(carts.length === 0) {
                     <tr>
-                        <td colspan="6" class="empty-row">No carts found in the system.</td>
+                        <td colspan="6" class="empty-row">{{ 'ADMIN_CARTS.empty' | translate }}</td>
                     </tr>
                     }
                 </tbody>
@@ -52,13 +52,13 @@
 
         <!-- Pagination -->
         <div class="pagination-controls" *ngIf="totalPages >= 0">
-            <button class="btn-page" (click)="prevPage()" [disabled]="pageNumber === 0">← Previous</button>
-            <span class="page-info">Page {{ pageNumber + 1 }} of {{ totalPages }}</span>
-            <button class="btn-page" (click)="nextPage()" [disabled]="pageNumber >= totalPages - 1">Next →</button>
+            <button class="btn-page" (click)="prevPage()" [disabled]="pageNumber === 0">{{ 'COMMON.prevPage' | translate }}</button>
+            <span class="page-info">{{ 'COMMON.pagination' | translate: { current: pageNumber + 1, total: totalPages } }}</span>
+            <button class="btn-page" (click)="nextPage()" [disabled]="pageNumber >= totalPages - 1">{{ 'COMMON.nextPage' | translate }}</button>
         
         <div class="jump-to-page">
-            <input type="number" #pageInput min="1" [max]="totalPages" placeholder="Go to..." (keyup.enter)="goToPage(pageInput.value)" class="page-input">
-            <button class="btn-page" (click)="goToPage(pageInput.value)">Go</button>
+            <input type="number" #pageInput min="1" [max]="totalPages" [placeholder]="'COMMON.goToPage' | translate" (keyup.enter)="goToPage(pageInput.value)" class="page-input">
+            <button class="btn-page" (click)="goToPage(pageInput.value)">{{ 'COMMON.goTo' | translate }}</button>
         </div>
     </div>
     </div>

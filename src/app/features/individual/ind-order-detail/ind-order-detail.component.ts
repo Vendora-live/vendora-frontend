@@ -15,6 +15,7 @@ import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { ReviewWidgetComponent } from '../../../shared/components/review-widget/review-widget.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { extractErrorMessage } from '../../../core/utils/error.util';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
 
 @Component({
@@ -60,7 +61,7 @@ export class IndOrderDetailComponent implements OnInit {
       this.loadMyReviews();
       this.loadMyRefundRequests();
     } else {
-      this.toastService.showError('Invalid order ID.');
+      this.toastService.showError('ORDER_DETAIL.invalidId');
       this.isLoading = false;
     }
   }
@@ -81,7 +82,7 @@ export class IndOrderDetailComponent implements OnInit {
     this.isLoading = true;
     this.orderService.getById(orderId).pipe(
       catchError(() => {
-        this.toastService.showError('Failed to load order details.');
+        this.toastService.showError('ORDER_DETAIL.loadError');
         this.isLoading = false;
         return of(null);
       })
@@ -195,14 +196,14 @@ export class IndOrderDetailComponent implements OnInit {
     this.submittingRefund = true;
     this.refundService.create({ orderItemId: this.refundItemId, reason: this.refundReason }).pipe(
       catchError(err => {
-        this.toastService.showError('Refund request failed. ' + (err.error?.exception?.message || ''));
+        this.toastService.showError(extractErrorMessage(err, 'ORDER_DETAIL.refundError'));
         this.submittingRefund = false;
         return of(null);
       })
     ).subscribe(res => {
       if (res) {
         this.refundRequestsMap[res.orderItemId] = res;
-        this.toastService.showSuccess('Refund request submitted.');
+        this.toastService.showSuccess('ORDER_DETAIL.refundSent');
         this.closeRefundModal();
       }
       this.submittingRefund = false;

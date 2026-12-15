@@ -144,7 +144,7 @@ export class ProductDetailComponent implements OnInit {
         if (!this.isAuthenticated) { this.showAuthPrompt = true; return; }
         if (!productId) return;
         this.cartService.addItemToCart({ productId, quantity: this.quantity }).subscribe({
-            next: () => this.toastService.showSuccess(`🛒 ${this.quantity}x ${this.product?.name} added to cart!`)
+            next: () => this.toastService.showSuccess('PRODUCTS.addedQty', { quantity: this.quantity, name: this.product?.name })
         });
     }
 
@@ -164,13 +164,13 @@ export class ProductDetailComponent implements OnInit {
         const productId = this.product.id;
         if (this.wishlistService.isInWishlist(productId)) {
             this.wishlistService.removeFromWishlistByProductId(productId).subscribe({
-                next: () => this.toastService.showSuccess('Removed from wishlist'),
-                error: () => this.toastService.showError('Failed to update wishlist')
+                next: () => this.toastService.showSuccess('MY_WISHLIST.removedFromWishlist'),
+                error: () => this.toastService.showError('PRODUCTS.wishlistError')
             });
         } else {
             this.wishlistService.addToWishlist(productId).subscribe({
-                next: () => this.toastService.showSuccess('❤️ Added to wishlist'),
-                error: () => this.toastService.showError('Failed to update wishlist')
+                next: () => this.toastService.showSuccess('MY_WISHLIST.addedToWishlist'),
+                error: () => this.toastService.showError('PRODUCTS.wishlistError')
             });
         }
     }

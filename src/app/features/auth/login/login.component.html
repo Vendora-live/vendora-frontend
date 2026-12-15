@@ -71,7 +71,7 @@
           <label for="password">{{ 'AUTH.login.password' | translate }}</label>
           <div class="password-wrapper">
             <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password"
-              placeholder="Min 6 characters"
+              [placeholder]="'AUTH_MSG.passwordHint' | translate"
               [class.error-border]="loginForm.get('password')?.touched && loginForm.get('password')?.invalid">
             <span class="eye-icon" (click)="showPassword = !showPassword">
               @if (showPassword) {
@@ -90,7 +90,7 @@
         </div>
 
         @if (loginError) {
-          <div class="login-error-banner">{{ loginError }}</div>
+          <div class="login-error-banner">{{ loginError | translate }}</div>
         }
 
         <button type="submit" [disabled]="loginForm.invalid || isLoading" class="login-btn" [class.btn-loading]="isLoading">
@@ -130,7 +130,7 @@
 
       <div class="auth-card-header">
         <h2>{{ 'AUTH.totp.title' | translate }}</h2>
-        <p>{{ 'AUTH.totp.subtitle' | translate }}</p>
+        <p>{{ 'AUTH.totp.subtitleWithRecovery' | translate }}</p>
       </div>
 
       <div class="totp-icon">🔐</div>
@@ -139,9 +139,9 @@
 
         <div class="form-field">
           <label for="totpCode">{{ 'AUTH.totp.codeLabel' | translate }}</label>
-          <input id="totpCode" type="text" formControlName="code" maxlength="6"
-            inputmode="numeric" autocomplete="one-time-code"
-            [placeholder]="'AUTH.totp.codePlaceholder' | translate"
+          <input id="totpCode" type="text" formControlName="code" maxlength="9"
+            autocomplete="one-time-code" autocapitalize="off" spellcheck="false"
+            [placeholder]="'AUTH.totp.codeOrRecoveryPlaceholder' | translate"
             [class.error-border]="totpForm.get('code')?.touched && totpForm.get('code')?.invalid">
           @if (totpForm.get('code')?.touched && totpForm.get('code')?.errors?.['pattern']) {
             <span class="error-text">{{ 'AUTH.totp.codeInvalid' | translate }}</span>
@@ -149,7 +149,7 @@
         </div>
 
         @if (loginError) {
-          <div class="login-error-banner">{{ loginError }}</div>
+          <div class="login-error-banner">{{ loginError | translate }}</div>
         }
 
         <button type="submit" [disabled]="totpForm.invalid || isLoading" class="login-btn" [class.btn-loading]="isLoading">

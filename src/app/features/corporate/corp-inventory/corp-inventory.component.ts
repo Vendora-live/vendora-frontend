@@ -8,11 +8,13 @@ import { Store } from '../../../shared/models/store';
 import { Product, ProductRequest } from '../../../shared/models/product';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { TranslateModule } from '@ngx-translate/core';
+import { extractErrorMessage } from '../../../core/utils/error.util';
 
 @Component({
   selector: 'app-corp-inventory',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslateModule, CommonModule, FormsModule],
   templateUrl: './corp-inventory.component.html',
   styleUrl: './corp-inventory.component.css'
 })
@@ -47,7 +49,7 @@ export class CorpInventoryComponent implements OnInit {
   loadStore(): void {
     this.storeService.getMyStores({ pageNumber: 0, pageSize: 10 }).pipe(
       catchError(() => {
-        this.toastService.showError('Failed to load store.');
+        this.toastService.showError('CORP_INVENTORY.storeError');
         return of(null);
       })
     ).subscribe(res => {
@@ -64,7 +66,7 @@ export class CorpInventoryComponent implements OnInit {
     this.editingProductId = null;
     this.productService.getProductsByStoreId(storeId, { pageNumber: 0, pageSize: 100 }).pipe(
       catchError(() => {
-        this.toastService.showError('Failed to load inventory.');
+        this.toastService.showError('CORP_INVENTORY.loadError');
         this.isLoading = false;
         return of(null);
       })
@@ -113,7 +115,7 @@ export class CorpInventoryComponent implements OnInit {
 
   saveStock(product: Product): void {
     if (this.editStockValue < 0) {
-      this.toastService.showError('Stock cannot be negative.');
+      this.toastService.showError('CORP_INVENTORY.negative');
       return;
     }
 
@@ -130,7 +132,7 @@ export class CorpInventoryComponent implements OnInit {
 
     this.productService.updateProduct(product.id, request).pipe(
       catchError(err => {
-        this.toastService.showError('Failed to update stock. ' + (err.error?.exception?.message || ''));
+        this.toastService.showError(extractErrorMessage(err, 'CORP_INVENTORY.updateError'));
         this.isSaving = false;
         return of(null);
       })
@@ -142,7 +144,7 @@ export class CorpInventoryComponent implements OnInit {
         }
         this.computeStats();
         this.applyFilters();
-        this.toastService.showSuccess(`Stock updated for "${product.name}".`);
+        this.toastService.showSuccess('CORP_INVENTORY.updated', { name: product.name });
         this.editingProductId = null;
       }
       this.isSaving = false;

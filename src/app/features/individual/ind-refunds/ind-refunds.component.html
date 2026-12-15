@@ -26,7 +26,7 @@
               {{ 'MY_REFUNDS.orderLabel' | translate: { id: refund.masterOrderId } }}
             </a>
           </div>
-          <span class="status-badge" [ngClass]="getStatusClass(refund.status)">{{ refund.status }}</span>
+          <span class="status-badge" [ngClass]="getStatusClass(refund.status)">{{ ('STATUS.' + refund.status) | translate }}</span>
         </div>
 
         <div class="refund-card-body">

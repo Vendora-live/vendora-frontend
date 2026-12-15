@@ -5,11 +5,12 @@ import { Router } from '@angular/router';
 import { CorporateApplicationService } from '../../../core/services/corporate-application.service';
 import { CorporateApplication, CorporateCreateRequest } from '../../../shared/models/corporate-application';
 import { extractErrorMessage } from '../../../core/utils/error.util';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-ind-corporate-apply',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslateModule, CommonModule, FormsModule],
   templateUrl: './ind-corporate-apply.component.html',
   styleUrl: './ind-corporate-apply.component.css'
 })
@@ -55,7 +56,7 @@ export class IndCorporateApplyComponent implements OnInit {
     this.successMessage = '';
 
     if (!this.companyName.trim() || !this.reason.trim()) {
-      this.errorMessage = 'Please fill in all fields.';
+      this.errorMessage = 'APPLY.fillAll';
       return;
     }
 
@@ -68,13 +69,13 @@ export class IndCorporateApplyComponent implements OnInit {
     this.corporateAppService.createRequest(request).subscribe({
       next: (result) => {
         this.existingRequest = result;
-        this.successMessage = 'Your corporate upgrade request has been submitted successfully! Please wait for admin review.';
+        this.successMessage = 'APPLY.submitted';
         this.isSubmitting = false;
         this.companyName = '';
         this.reason = '';
       },
       error: (err) => {
-        this.errorMessage = extractErrorMessage(err, 'Failed to submit your request. Please try again.');
+        this.errorMessage = extractErrorMessage(err, 'APPLY.submitError');
         this.isSubmitting = false;
       }
     });

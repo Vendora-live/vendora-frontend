@@ -46,7 +46,7 @@
         <div class="order-info-group status-group">
           <span class="order-label">{{ 'ORDERS.status' | translate }}</span>
           <span class="status-badge" [ngClass]="getStatusClass(order.status)">
-            {{ getStatusIcon(order.status) }} {{ order.status }}
+            {{ getStatusIcon(order.status) }} {{ ('STATUS.' + order.status) | translate }}
           </span>
         </div>
 

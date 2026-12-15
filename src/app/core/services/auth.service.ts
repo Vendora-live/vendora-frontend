@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { DtoAuthResponse, DtoTwoFactorSetupResponse, DtoTwoFactorStatusResponse, UserMeta } from '../../shared/models/auth-response';
+import { DtoAuthResponse, DtoRecoveryCodesResponse, DtoTwoFactorSetupResponse, DtoTwoFactorStatusResponse, UserMeta } from '../../shared/models/auth-response';
 import { tap, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../shared/models/api-response';
@@ -38,10 +38,11 @@ export class AuthService {
         );
     }
 
-    verifyTotp(pendingToken: string, code: string) {
+    /** pendingToken is null when the backend holds it in the HttpOnly `pending_2fa` cookie (Google login). */
+    verifyTotp(pendingToken: string | null, code: string) {
         return this.http.post<ApiResponse<void>>(
             `${this.API_URL}/verify-totp`,
-            { pendingToken, code },
+            pendingToken ? { pendingToken, code } : { code },
             { withCredentials: true }
         ).pipe(
             map(response => {
@@ -65,22 +66,36 @@ export class AuthService {
     }
 
     enable2fa(code: string) {
-        return this.http.post<ApiResponse<void>>(
+        return this.http.post<ApiResponse<DtoRecoveryCodesResponse>>(
             `${environment.baseUrl}/users/2fa/enable`,
             { code },
             { withCredentials: true }
         ).pipe(
             map(response => {
-                if (response.status === 200) return;
+                if (response.status === 200 && response.payload) return response.payload.recoveryCodes;
                 throw new Error(response.errorMessage || response.message || 'Enable failed');
             })
         );
     }
 
-    disable2fa(password: string) {
+    regenerateRecoveryCodes(code: string) {
+        return this.http.post<ApiResponse<DtoRecoveryCodesResponse>>(
+            `${environment.baseUrl}/users/2fa/recovery-codes`,
+            { code },
+            { withCredentials: true }
+        ).pipe(
+            map(response => {
+                if (response.status === 200 && response.payload) return response.payload.recoveryCodes;
+                throw new Error(response.errorMessage || response.message || 'Regenerate failed');
+            })
+        );
+    }
+
+    /** code = current TOTP code or an unused recovery code. */
+    disable2fa(code: string) {
         return this.http.post<ApiResponse<void>>(
             `${environment.baseUrl}/users/2fa/disable`,
-            { password },
+            { code },
             { withCredentials: true }
         ).pipe(
             map(response => {
@@ -102,10 +117,10 @@ export class AuthService {
         );
     }
 
-    register(email: string, password: string, age?: number | null, city?: string | null, state?: string | null, country?: string | null) {
+    register(email: string, firstName: string, lastName: string, password: string, age?: number | null, city?: string | null, state?: string | null, country?: string | null) {
         return this.http.post<ApiResponse<string>>(
             `${this.API_URL}/register`,
-            { email, password, age, city, state, country },
+            { email, firstName, lastName, password, age, city, state, country },
             { withCredentials: true }
         ).pipe(
             map(response => {
@@ -176,6 +191,21 @@ export class AuthService {
     /** Called after OAuth2 callback — signal that login succeeded. */
     applyOAuth2Login() {
         this.syncPreferencesFromCookie();
+    }
+
+    /** Exchanges the one-time code from the mobile app for web session cookies; returns the user's role. */
+    exchangeHandoff(code: string) {
+        return this.http.post<ApiResponse<{ role: string }>>(
+            `${this.API_URL}/web-handoff`,
+            { code },
+            { withCredentials: true }
+        ).pipe(
+            map(response => {
+                if (response.status === 200 && response.payload) return response.payload.role;
+                throw new Error(response.errorMessage || response.message || 'Handoff failed');
+            }),
+            tap(() => this.syncPreferencesFromCookie())
+        );
     }
 
     clearStorage() {

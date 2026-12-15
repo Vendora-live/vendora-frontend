@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { CustomerProfileService } from '../../../core/services/customer-profile.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { CommonModule } from '@angular/common';
@@ -20,8 +21,11 @@ export class AdminLayoutComponent {
 
   admin_email: String | null = this.authService.getCurrentUserEmail();
   admin_email_parsed = this.admin_email?.split('@')[0];
+  profiles = inject(CustomerProfileService);
 
   sidebarOpen = signal(false);
+
+  constructor() { this.profiles.loadDisplayName(); }
 
   toggleSidebar() { this.sidebarOpen.update(v => !v); }
   closeSidebar()  { this.sidebarOpen.set(false); }

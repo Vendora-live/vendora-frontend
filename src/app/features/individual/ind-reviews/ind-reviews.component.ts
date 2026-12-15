@@ -9,6 +9,7 @@ import { Product } from '../../../shared/models/product';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
+import { extractErrorMessage } from '../../../core/utils/error.util';
 
 @Component({
   selector: 'app-ind-reviews',
@@ -44,7 +45,7 @@ export class IndReviewsComponent implements OnInit {
     this.isLoading = true;
     this.reviewService.getMyReviews({ pageNumber: this.pageNumber, pageSize: this.pageSize }).pipe(
       catchError(() => {
-        this.toastService.showError('Failed to load reviews.');
+        this.toastService.showError('REVIEWS.loadError');
         this.isLoading = false;
         return of(null);
       })
@@ -90,13 +91,13 @@ export class IndReviewsComponent implements OnInit {
     this.savingId = reviewId;
     this.reviewService.update(reviewId, this.editForm).pipe(
       catchError(err => {
-        this.toastService.showError('Failed to update review. ' + (err.error?.exception?.message || ''));
+        this.toastService.showError(extractErrorMessage(err, 'REVIEWS.updateError'));
         this.savingId = null;
         return of(null);
       })
     ).subscribe(updated => {
       if (updated) {
-        this.toastService.showSuccess('Review updated.');
+        this.toastService.showSuccess('REVIEWS.updated');
         this.editingReviewId = null;
         this.loadReviews();
       }
@@ -108,12 +109,12 @@ export class IndReviewsComponent implements OnInit {
     this.deletingId = reviewId;
     this.reviewService.deleteMyReview(reviewId).pipe(
       catchError(err => {
-        this.toastService.showError('Failed to delete review. ' + (err.error?.exception?.message || ''));
+        this.toastService.showError(extractErrorMessage(err, 'REVIEWS.deleteError'));
         this.deletingId = null;
         return of(null);
       })
     ).subscribe(() => {
-      this.toastService.showSuccess('Review deleted.');
+      this.toastService.showSuccess('REVIEWS.deleted');
       this.reviews = this.reviews.filter(r => r.id !== reviewId);
       this.deletingId = null;
     });

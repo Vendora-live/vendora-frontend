@@ -13,17 +13,19 @@ import { AnalyticsService } from '../../../core/services/analytics.service';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Chart, registerables } from 'chart.js';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 Chart.register(...registerables);
 
 @Component({
   selector: 'app-corp-analytics',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslateModule, CommonModule, FormsModule],
   templateUrl: './corp-analytics.component.html',
   styleUrl: './corp-analytics.component.css'
 })
 export class CorpAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
+  private translate = inject(TranslateService);
   private storeService = inject(StoreService);
   private orderService = inject(OrderService);
   private productService = inject(ProductService);
@@ -81,7 +83,7 @@ export class CorpAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy 
 
   loadStore(): void {
     this.storeService.getMyStores({ pageNumber: 0, pageSize: 10 }).pipe(
-      catchError(() => { this.toastService.showError('Failed to load store.'); return of(null); })
+      catchError(() => { this.toastService.showError('CORP_ANALYTICS.loadError'); return of(null); })
     ).subscribe(res => {
       const stores = res?.content || [];
       if (stores.length > 0) {
@@ -215,7 +217,7 @@ export class CorpAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy 
         data: {
           labels: this.monthlyRevenue.map(d => d.month),
           datasets: [{
-            label: 'Revenue (₺)',
+            label: this.translate.instant('CORP_ANALYTICS.revenueTry'),
             data: this.monthlyRevenue.map(d => d.revenue),
             borderColor: '#f59e0b',
             backgroundColor: 'rgba(245,158,11,0.1)',
@@ -248,7 +250,7 @@ export class CorpAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy 
         data: {
           labels: this.topProducts.map(d => d.name),
           datasets: [{
-            label: 'Units Sold',
+            label: this.translate.instant('CORP_ANALYTICS.unitsSold'),
             data: this.topProducts.map(d => d.sold),
             backgroundColor: 'rgba(245,158,11,0.7)',
             borderRadius: 6, borderSkipped: false
@@ -271,7 +273,7 @@ export class CorpAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy 
       this.charts.push(new Chart(this.orderStatusRef.nativeElement, {
         type: 'doughnut',
         data: {
-          labels: this.statusDist.map(d => d.status),
+          labels: this.statusDist.map(d => this.translate.instant('STATUS.' + d.status)),
           datasets: [{
             data: this.statusDist.map(d => d.count),
             backgroundColor: this.statusDist.map(d => d.color),
@@ -290,7 +292,7 @@ export class CorpAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy 
       this.charts.push(new Chart(this.customerSegmentsRef.nativeElement, {
         type: 'pie',
         data: {
-          labels: this.customerAnalytics.segments.map(s => s.name),
+          labels: this.customerAnalytics.segments.map(s => this.translate.instant('SEGMENT.' + s.name)),
           datasets: [{
             data: this.customerAnalytics.segments.map(s => s.count),
             backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899'],

@@ -10,10 +10,12 @@ import { DtoOrder, OrderStatus } from '../../../shared/models/order';
 import { Store } from '../../../shared/models/store';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { TranslateModule } from '@ngx-translate/core';
+import { extractErrorMessage } from '../../../core/utils/error.util';
 
 @Component({
   selector: 'app-corp-shipments',
-  imports: [CommonModule, FormsModule],
+  imports: [TranslateModule, CommonModule, FormsModule],
   templateUrl: './corp-shipments.component.html',
   styleUrl: './corp-shipments.component.css'
 })
@@ -66,7 +68,7 @@ export class CorpShipmentsComponent implements OnInit {
     this.isLoadingShipments = true;
     this.shipmentService.getMyShipments({ pageNumber: this.pageNumber, pageSize: this.pageSize }).pipe(
       catchError(() => {
-        this.toastService.showError('Failed to load shipments.');
+        this.toastService.showError('CORP_SHIPMENTS.loadError');
         this.isLoadingShipments = false;
         return of(null);
       })
@@ -103,19 +105,19 @@ export class CorpShipmentsComponent implements OnInit {
 
   initializeShipment(): void {
     if (!this.initForm.childOrderId || !this.initForm.warehouse || !this.initForm.mode) {
-      this.toastService.showError('Please fill in all fields.');
+      this.toastService.showError('CORP_SHIPMENTS.fillAll');
       return;
     }
     this.isInitializing = true;
     this.shipmentService.initialize(this.initForm).pipe(
       catchError(err => {
-        this.toastService.showError('Failed to initialize shipment. ' + (err.error?.exception?.message || ''));
+        this.toastService.showError(extractErrorMessage(err, 'CORP_SHIPMENTS.createError'));
         this.isInitializing = false;
         return of(null);
       })
     ).subscribe(shipment => {
       if (shipment) {
-        this.toastService.showSuccess('Shipment created! Tracking #: ' + shipment.trackingNumber);
+        this.toastService.showSuccess('CORP_SHIPMENTS.createdOk', { number: shipment.trackingNumber });
         this.showInitForm = false;
         this.initForm = { childOrderId: 0, warehouse: '', mode: '' };
         this.loadShipments();
@@ -129,13 +131,13 @@ export class CorpShipmentsComponent implements OnInit {
     this.updatingId = shipmentId;
     this.shipmentService.updateStatus(shipmentId, newStatus).pipe(
       catchError(err => {
-        this.toastService.showError('Failed to update status. ' + (err.error?.exception?.message || ''));
+        this.toastService.showError(extractErrorMessage(err, 'CORP_SHIPMENTS.updateError'));
         this.updatingId = null;
         return of(null);
       })
     ).subscribe(updated => {
       if (updated) {
-        this.toastService.showSuccess('Status updated to ' + newStatus + '.');
+        this.toastService.showSuccess('CORP_SHIPMENTS.updated');
         this.loadShipments();
       }
       this.updatingId = null;
@@ -146,13 +148,13 @@ export class CorpShipmentsComponent implements OnInit {
     this.cancellingId = shipmentId;
     this.shipmentService.cancel(shipmentId).pipe(
       catchError(err => {
-        this.toastService.showError('Failed to cancel shipment. ' + (err.error?.exception?.message || ''));
+        this.toastService.showError(extractErrorMessage(err, 'CORP_SHIPMENTS.cancelError'));
         this.cancellingId = null;
         return of(null);
       })
     ).subscribe(updated => {
       if (updated) {
-        this.toastService.showSuccess('Shipment cancelled.');
+        this.toastService.showSuccess('CORP_SHIPMENTS.cancelledOk');
         this.loadShipments();
       }
       this.cancellingId = null;

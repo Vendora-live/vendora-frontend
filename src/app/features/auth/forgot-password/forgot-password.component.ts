@@ -34,12 +34,12 @@ export class ForgotPasswordComponent {
       const email = this.forgotPasswordForm.value.email!;
       this.authService.forgotPassword(email).subscribe({
         next: (msg) => {
-          this.message = msg || 'Reset link sent! Please check your email.';
+          this.message = 'AUTH_MSG.resetSent';
           this.forgotPasswordForm.reset();
           this.isLoading = false;
         },
         error: (err) => {
-          this.errorMessage = extractErrorMessage(err, 'An error occurred while sending the reset link.');
+          this.errorMessage = extractErrorMessage(err, 'AUTH_MSG.resetSendError');
           this.forgotPasswordForm.reset();
           this.isLoading = false;
         }

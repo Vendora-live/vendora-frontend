@@ -23,7 +23,7 @@
             <span class="product-name">{{ 'REVIEWS.product' | translate: {id: review.productId} }}</span>
           </div>
           <span class="sentiment-badge" [ngClass]="getSentimentClass(review.sentiment)">
-            {{ review.sentiment }}
+            {{ ('SENTIMENT.' + review.sentiment) | translate }}
           </span>
         </div>
 

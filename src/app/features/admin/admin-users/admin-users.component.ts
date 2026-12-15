@@ -1,21 +1,23 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, switchMap, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { UserService } from '../../../core/services/user.service';
 import { User, UserRequest } from '../../../shared/models/user';
 import { AuthService } from '../../../core/services/auth.service';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 type RoleFilter = 'ALL' | 'INDIVIDUAL' | 'CORPORATE' | 'ADMIN';
 
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslateModule, CommonModule, FormsModule],
   templateUrl: './admin-users.component.html',
   styleUrl: './admin-users.component.css'
 })
 export class AdminUsersComponent implements OnInit, OnDestroy {
+  private translate = inject(TranslateService);
 
   users: User[] = [];
   isLoading = true;
@@ -63,7 +65,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Error searching users', err);
-        this.errorMessage = 'Failed to search users.';
+        this.errorMessage = 'ADMIN_USERS.searchError';
         this.isLoading = false;
       }
     });
@@ -109,7 +111,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Error loading users', err);
-        this.errorMessage = 'Failed to load users.';
+        this.errorMessage = 'ADMIN_USERS.loadError';
         this.isLoading = false;
       }
     });
@@ -142,20 +144,20 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Error updating user', err);
-        alert('Failed to update user status.');
+        alert(this.translate.instant('ADMIN_USERS.updateError'));
       }
     });
   }
 
   deleteUser(id: number): void {
-    if(confirm('Are you sure you want to completely delete this user?')) {
+    if(confirm(this.translate.instant('ADMIN_USERS.deleteConfirm'))) {
       this.userService.deleteUserById(id).subscribe({
         next: () => {
           this.users = this.users.filter(u => u.id !== id);
         },
         error: (err) => {
           console.error('Error deleting user', err);
-          alert('Failed to delete user.');
+          alert(this.translate.instant('ADMIN_USERS.deleteError'));
         }
       });
     }

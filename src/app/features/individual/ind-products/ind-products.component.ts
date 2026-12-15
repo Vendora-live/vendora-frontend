@@ -127,7 +127,7 @@ export class IndProductsComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       error: (err) => {
         console.error('Error fetching products', err);
-        this.errorMessage = 'Failed to load products. Please try again later.';
+        this.errorMessage = 'PRODUCTS.loadError';
         this.isLoading = false;
       }
     });
@@ -212,7 +212,7 @@ export class IndProductsComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!product.id) return;
     this.cartService.addItemToCart({ productId: product.id, quantity: 1 }).subscribe({
         next: () => {
-            this.toastService.showSuccess(`🛒 ${product.name} added to cart!`);
+            this.toastService.showSuccess('PRODUCTS.added', { name: product.name });
         }
     });
   }
@@ -222,13 +222,13 @@ export class IndProductsComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!product.id) return;
     if (this.wishlistService.isInWishlist(product.id)) {
       this.wishlistService.removeFromWishlistByProductId(product.id).subscribe({
-        next: () => this.toastService.showSuccess(`Removed from wishlist`),
-        error: () => this.toastService.showError('Failed to update wishlist')
+        next: () => this.toastService.showSuccess('MY_WISHLIST.removedFromWishlist'),
+        error: () => this.toastService.showError('PRODUCTS.wishlistError')
       });
     } else {
       this.wishlistService.addToWishlist(product.id).subscribe({
-        next: () => this.toastService.showSuccess(`❤️ Added to wishlist`),
-        error: () => this.toastService.showError('Failed to update wishlist')
+        next: () => this.toastService.showSuccess('MY_WISHLIST.addedToWishlist'),
+        error: () => this.toastService.showError('PRODUCTS.wishlistError')
       });
     }
   }

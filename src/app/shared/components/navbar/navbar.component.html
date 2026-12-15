@@ -5,11 +5,11 @@
     </div>
 
     <div class="nav-links">
-        <a routerLink="/products" routerLinkActive="active">Products</a>
+        <a routerLink="/products" routerLinkActive="active">{{ 'NAV.products' | translate }}</a>
     </div>
 
     <div class="nav-user">
         <span class="user-role">{{ userRole }}</span>
-        <button class="logout-btn" (click)="onLogout()">Logout</button>
+        <button class="logout-btn" (click)="onLogout()">{{ 'NAV.logout' | translate }}</button>
     </div>
 </nav>

@@ -1,19 +1,21 @@
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CategoryService } from '../../../core/services/category.service';
 import { Category, CategoryRequest } from '../../../shared/models/category';
 import { extractErrorMessage } from '../../../core/utils/error.util';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-admin-categories',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslateModule, CommonModule, FormsModule],
   templateUrl: './admin-categories.component.html',
   styleUrl: './admin-categories.component.css',
   encapsulation: ViewEncapsulation.None
 })
 export class AdminCategoriesComponent implements OnInit {
+  private translate = inject(TranslateService);
 
   categories: Category[] = [];
   isLoading = true;
@@ -45,7 +47,7 @@ export class AdminCategoriesComponent implements OnInit {
         this.isLoading = false;
       },
       error: (err) => {
-        this.errorMessage = extractErrorMessage(err, 'Failed to load categories.');
+        this.errorMessage = extractErrorMessage(err, 'ADMIN_CATEGORIES.loadError');
         this.isLoading = false;
       }
     });
@@ -74,7 +76,7 @@ export class AdminCategoriesComponent implements OnInit {
 
   saveCategory(): void {
     if (!this.formName.trim()) {
-      this.modalError = 'Category name cannot be empty.';
+      this.modalError = 'ADMIN_CATEGORIES.nameRequired';
       return;
     }
 
@@ -93,10 +95,10 @@ export class AdminCategoriesComponent implements OnInit {
           if (idx !== -1) this.categories[idx] = updated;
           this.isSaving = false;
           this.closeModal();
-          this.showSuccess('Category updated successfully.');
+          this.showSuccess('ADMIN_CATEGORIES.updated');
         },
         error: (err) => {
-          this.modalError = extractErrorMessage(err, 'Failed to update category.');
+          this.modalError = extractErrorMessage(err, 'ADMIN_CATEGORIES.updateError');
           this.isSaving = false;
         }
       });
@@ -106,10 +108,10 @@ export class AdminCategoriesComponent implements OnInit {
           this.categories.push(created);
           this.isSaving = false;
           this.closeModal();
-          this.showSuccess('Category created successfully.');
+          this.showSuccess('ADMIN_CATEGORIES.createdOk');
         },
         error: (err) => {
-          this.modalError = extractErrorMessage(err, 'Failed to create category.');
+          this.modalError = extractErrorMessage(err, 'ADMIN_CATEGORIES.createError');
           this.isSaving = false;
         }
       });
@@ -117,14 +119,14 @@ export class AdminCategoriesComponent implements OnInit {
   }
 
   deleteCategory(id: number): void {
-    if (!confirm('Are you sure you want to delete this category? Products using it may be affected.')) return;
+    if (!confirm(this.translate.instant('ADMIN_CATEGORIES.deleteConfirm'))) return;
     this.categoryService.deleteCategoryById(id).subscribe({
       next: () => {
         this.categories = this.categories.filter(c => c.id !== id);
-        this.showSuccess('Category deleted.');
+        this.showSuccess('ADMIN_CATEGORIES.deleted');
       },
       error: (err) => {
-        this.errorMessage = extractErrorMessage(err, 'Failed to delete category. It might be in use.');
+        this.errorMessage = extractErrorMessage(err, 'ADMIN_CATEGORIES.deleteError');
       }
     });
   }

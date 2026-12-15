@@ -14,6 +14,7 @@ import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { TranslateModule } from '@ngx-translate/core';
+import { extractErrorMessage } from '../../../core/utils/error.util';
 
 declare var Stripe: any;
 
@@ -71,7 +72,7 @@ export class IndCartComponent implements OnInit {
     this.cartService.clearCart().subscribe({
       next: () => {
         this.showClearModal = false;
-        this.toastService.showInfo('Cart cleared successfully.');
+        this.toastService.showInfo('CART.cleared');
       }
     });
   }
@@ -85,7 +86,7 @@ export class IndCartComponent implements OnInit {
     this.isLoadingAddresses = true;
     this.addressService.findMyAddresses({ pageNumber: 0, pageSize: 100 }).pipe(
       catchError(() => {
-        this.toastService.showError('Failed to load addresses.');
+        this.toastService.showError('CART.addressError');
         this.isLoadingAddresses = false;
         return of(null);
       })
@@ -106,12 +107,12 @@ export class IndCartComponent implements OnInit {
 
   proceedToPayment() {
     if (this.addresses.length === 0) {
-      this.toastService.showError('You must add an address before proceeding.');
+      this.toastService.showError('CART.needAddress');
       return;
     }
 
     if (!this.selectedAddressId) {
-      this.toastService.showError('Please select a shipping address.');
+      this.toastService.showError('CART.pickAddress');
       return;
     }
 
@@ -125,7 +126,7 @@ export class IndCartComponent implements OnInit {
       addressId: this.selectedAddressId
     }).pipe(
       catchError(err => {
-        this.toastService.showError('Failed to create order. ' + (err.error?.exception?.message || ''));
+        this.toastService.showError(extractErrorMessage(err, 'CART.orderError'));
         this.isProcessing = false;
         return of(null);
       })
@@ -136,13 +137,13 @@ export class IndCartComponent implements OnInit {
           orderId: createdOrder.id
         }).pipe(
           catchError(err => {
-            this.toastService.showError('Failed to initiate payment. ' + (err.error?.exception?.message || ''));
+            this.toastService.showError(extractErrorMessage(err, 'CART.paymentError'));
             this.isProcessing = false;
             return of(null);
           })
         ).subscribe(payment => {
           if (payment && payment.transactionKey) {
-            this.toastService.showSuccess('Redirecting to payment gateway...');
+            this.toastService.showSuccess('CART.redirecting');
             const stripe = Stripe(environment.stripePublicKey);
             stripe.redirectToCheckout({ sessionId: payment.transactionKey }).then((result: any) => {
               if (result.error) {
@@ -163,7 +164,7 @@ export class IndCartComponent implements OnInit {
     this.isApplyingCoupon = true;
     this.couponService.applyCoupon(this.couponCode.trim()).pipe(
       catchError(err => {
-        this.toastService.showError(err.error?.exception?.message || 'Failed to apply coupon.');
+        this.toastService.showError(extractErrorMessage(err, 'CART.couponError'));
         this.isApplyingCoupon = false;
         return of(null);
       })
@@ -171,7 +172,7 @@ export class IndCartComponent implements OnInit {
       if (cart) {
         this.cartService.updateLocalCart(cart);
         this.couponCode = '';
-        this.toastService.showSuccess('Coupon applied successfully!');
+        this.toastService.showSuccess('CART.couponOk');
       }
       this.isApplyingCoupon = false;
     });
@@ -180,13 +181,13 @@ export class IndCartComponent implements OnInit {
   removeCoupon(): void {
     this.couponService.removeCoupon().pipe(
       catchError(() => {
-        this.toastService.showError('Failed to remove coupon.');
+        this.toastService.showError('CART.couponRemoveError');
         return of(null);
       })
     ).subscribe(cart => {
       if (cart) {
         this.cartService.updateLocalCart(cart);
-        this.toastService.showSuccess('Coupon removed.');
+        this.toastService.showSuccess('CART.couponRemoved');
       }
     });
   }

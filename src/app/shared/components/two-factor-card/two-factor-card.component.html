@@ -1,0 +1,114 @@
+<div class="info-card tf-card">
+  <div class="tf-top">
+    <h3>{{ 'TWO_FACTOR.title' | translate }}</h3>
+    @if (!statusFailed) {
+      <span class="tf-badge" [class.enabled]="enabled" [class.disabled]="!enabled">
+        {{ (enabled ? 'TWO_FACTOR.on' : 'TWO_FACTOR.off') | translate }}
+      </span>
+    }
+  </div>
+  <p class="tf-desc">{{ 'TWO_FACTOR.description' | translate }}</p>
+
+  @if (enabled) {
+    <p class="tf-left">{{ 'TWO_FACTOR.codesLeft' | translate: { count: recoveryCodesLeft } }}</p>
+  }
+  @if (mode === 'idle' && error) {
+    <p class="tf-error" role="alert">{{ error }}</p>
+  }
+
+  @if (statusFailed) {
+    <p class="tf-error" role="alert">{{ 'TWO_FACTOR.statusError' | translate }}</p>
+  }
+
+  <div class="tf-actions">
+    @if (statusFailed) {
+      <button type="button" class="tf-btn" (click)="loadStatus()">{{ 'COMMON.retry' | translate }}</button>
+    } @else if (!enabled) {
+      <button type="button" class="tf-btn tf-btn-primary" (click)="startSetup()" [disabled]="loading">
+        {{ (loading ? 'COMMON.loading' : 'TWO_FACTOR.turnOn') | translate }}
+      </button>
+    } @else {
+      <button type="button" class="tf-btn" (click)="openAction('regenerate')">{{ 'TWO_FACTOR.newCodes' | translate }}</button>
+      <button type="button" class="tf-btn tf-btn-danger" (click)="openAction('disable')">{{ 'TWO_FACTOR.turnOff' | translate }}</button>
+    }
+  </div>
+</div>
+
+@if (mode !== 'idle') {
+  <div class="tf-overlay" (click)="mode === 'codes' ? null : close()">
+    <div class="tf-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+
+      @switch (mode) {
+        @case ('qr') {
+          <div class="tf-modal-header"><h3>{{ 'TWO_FACTOR.setupTitle' | translate }}</h3>
+            <button type="button" class="tf-close" (click)="close()" [attr.aria-label]="'COMMON.cancel' | translate">×</button></div>
+          <div class="tf-modal-body">
+            <p class="tf-hint">{{ 'TWO_FACTOR.scanHint' | translate }}</p>
+            @if (setup) {
+              <div class="tf-qr"><img [src]="setup.qrImageUrl" alt="QR" class="tf-qr-img"></div>
+              <p class="tf-hint tf-center">{{ 'TWO_FACTOR.manualKey' | translate }}</p>
+              <div class="tf-secret-row">
+                <code class="tf-secret">{{ setup.secret }}</code>
+                <button type="button" class="tf-btn" (click)="copy(setup.secret)">{{ 'TWO_FACTOR.copy' | translate }}</button>
+              </div>
+            }
+            <div class="tf-modal-actions">
+              <button type="button" class="tf-btn tf-btn-primary tf-full" (click)="mode = 'verify'">{{ 'TWO_FACTOR.scanned' | translate }}</button>
+            </div>
+          </div>
+        }
+        @case ('verify') {
+          <div class="tf-modal-header"><h3>{{ 'TWO_FACTOR.setupTitle' | translate }}</h3>
+            <button type="button" class="tf-close" (click)="close()" [attr.aria-label]="'COMMON.cancel' | translate">×</button></div>
+          <div class="tf-modal-body">
+            <p class="tf-hint">{{ 'TWO_FACTOR.enterCodeHint' | translate }}</p>
+            <input type="text" class="tf-input" [(ngModel)]="code" maxlength="6" inputmode="numeric"
+                   autocomplete="one-time-code" placeholder="000000" (keyup.enter)="confirmEnable()">
+            @if (error) { <p class="tf-error" role="alert">{{ error }}</p> }
+            <div class="tf-modal-actions">
+              <button type="button" class="tf-btn" (click)="mode = 'qr'">{{ 'COMMON.back' | translate }}</button>
+              <button type="button" class="tf-btn tf-btn-primary" (click)="confirmEnable()" [disabled]="code.length !== 6 || loading">
+                {{ (loading ? 'COMMON.saving' : 'TWO_FACTOR.enable') | translate }}
+              </button>
+            </div>
+          </div>
+        }
+        @case ('codes') {
+          <div class="tf-modal-header"><h3>{{ 'TWO_FACTOR.codesTitle' | translate }}</h3></div>
+          <div class="tf-modal-body">
+            <p class="tf-warn" role="alert">{{ 'TWO_FACTOR.saveNow' | translate }}</p>
+            <ul class="tf-codes">
+              @for (c of recoveryCodes; track c) { <li><code>{{ c }}</code></li> }
+            </ul>
+            <div class="tf-modal-actions">
+              <button type="button" class="tf-btn" (click)="copyAll()">{{ 'TWO_FACTOR.copyAll' | translate }}</button>
+              <button type="button" class="tf-btn" (click)="download()">{{ 'TWO_FACTOR.download' | translate }}</button>
+              <button type="button" class="tf-btn tf-btn-primary" (click)="closeCodes()">{{ 'TWO_FACTOR.savedClose' | translate }}</button>
+            </div>
+          </div>
+        }
+        @default {
+          <div class="tf-modal-header">
+            <h3>{{ (mode === 'regenerate' ? 'TWO_FACTOR.newCodesTitle' : 'TWO_FACTOR.disableTitle') | translate }}</h3>
+            <button type="button" class="tf-close" (click)="close()" [attr.aria-label]="'COMMON.cancel' | translate">×</button>
+          </div>
+          <div class="tf-modal-body">
+            <p class="tf-hint">{{ (mode === 'regenerate' ? 'TWO_FACTOR.newCodesHint' : 'TWO_FACTOR.disableHint') | translate }}</p>
+            <input type="text" class="tf-input" [(ngModel)]="code" maxlength="9"
+                   autocomplete="one-time-code" autocapitalize="off" spellcheck="false"
+                   [placeholder]="(mode === 'regenerate' ? 'TWO_FACTOR.codePlaceholder' : 'TWO_FACTOR.codeOrRecoveryPlaceholder') | translate"
+                   (keyup.enter)="confirmAction()">
+            @if (error) { <p class="tf-error" role="alert">{{ error }}</p> }
+            <div class="tf-modal-actions">
+              <button type="button" class="tf-btn" (click)="close()">{{ 'COMMON.cancel' | translate }}</button>
+              <button type="button" class="tf-btn" [class.tf-btn-danger]="mode === 'disable'" [class.tf-btn-primary]="mode === 'regenerate'"
+                      (click)="confirmAction()" [disabled]="!code.trim() || loading">
+                {{ (loading ? 'COMMON.saving' : (mode === 'regenerate' ? 'TWO_FACTOR.generate' : 'TWO_FACTOR.disable')) | translate }}
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+}
