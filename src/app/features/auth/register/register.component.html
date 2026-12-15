@@ -52,7 +52,7 @@
     </div>
 
     @if (successMessage) {
-      <div class="success-banner">{{ successMessage }}</div>
+      <div class="success-banner">{{ successMessage | translate }}</div>
       <div style="text-align: center; margin-top: 16px;">
         <button routerLink="/login" class="register-btn" style="width: auto; padding: 12px 28px;">
           {{ 'AUTH.register.goSignIn' | translate }}
@@ -73,10 +73,30 @@
         </div>
 
         <div class="form-field">
+          <label for="firstName">{{ 'AUTH.register.firstName' | translate }}</label>
+          <input id="firstName" type="text" formControlName="firstName" maxlength="50" autocomplete="given-name"
+            [attr.aria-describedby]="registerForm.get('firstName')?.touched && registerForm.get('firstName')?.invalid ? 'firstName-error' : null"
+            [class.error-border]="registerForm.get('firstName')?.touched && registerForm.get('firstName')?.invalid">
+          @if (registerForm.get('firstName')?.touched && registerForm.get('firstName')?.invalid) {
+            <span class="error-text" id="firstName-error">{{ 'AUTH.register.firstNameRequired' | translate }}</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="lastName">{{ 'AUTH.register.lastName' | translate }}</label>
+          <input id="lastName" type="text" formControlName="lastName" maxlength="50" autocomplete="family-name"
+            [attr.aria-describedby]="registerForm.get('lastName')?.touched && registerForm.get('lastName')?.invalid ? 'lastName-error' : null"
+            [class.error-border]="registerForm.get('lastName')?.touched && registerForm.get('lastName')?.invalid">
+          @if (registerForm.get('lastName')?.touched && registerForm.get('lastName')?.invalid) {
+            <span class="error-text" id="lastName-error">{{ 'AUTH.register.lastNameRequired' | translate }}</span>
+          }
+        </div>
+
+        <div class="form-field">
           <label for="password">{{ 'AUTH.register.password' | translate }}</label>
           <div class="password-wrapper">
             <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password"
-              placeholder="Min 6 characters"
+              [placeholder]="'AUTH_MSG.passwordHint' | translate"
               [class.error-border]="registerForm.get('password')?.touched && registerForm.get('password')?.invalid">
             <span class="eye-icon" (click)="showPassword = !showPassword">
               @if (showPassword) {
@@ -95,7 +115,7 @@
           <label for="confirmPassword">{{ 'AUTH.register.confirmPassword' | translate }}</label>
           <div class="password-wrapper">
             <input id="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'"
-              formControlName="confirmPassword" placeholder="Re-enter your password"
+              formControlName="confirmPassword" [placeholder]="'AUTH_MSG.passwordAgain' | translate"
               [class.error-border]="registerForm.get('confirmPassword')?.touched && registerForm.get('confirmPassword')?.invalid">
             <span class="eye-icon" (click)="showConfirmPassword = !showConfirmPassword">
               @if (showConfirmPassword) {
@@ -137,7 +157,7 @@
         </div>
 
         @if (errorMessage) {
-          <div class="error-banner">{{ errorMessage }}</div>
+          <div class="error-banner">{{ errorMessage | translate }}</div>
         }
 
         <button type="submit" [disabled]="registerForm.invalid || isLoading" class="register-btn" [class.btn-loading]="isLoading">

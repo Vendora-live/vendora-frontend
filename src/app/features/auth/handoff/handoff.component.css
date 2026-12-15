@@ -1,0 +1,54 @@
+.handoff-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg-primary, transparent);
+}
+
+.handoff-card {
+  text-align: center;
+  max-width: 360px;
+  color: var(--text-secondary);
+}
+
+.handoff-message {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.handoff-hint {
+  margin: 0 0 16px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.handoff-link {
+  display: inline-block;
+  padding: 10px 20px;
+  min-height: 44px;
+  box-sizing: border-box;
+  color: var(--ind-accent, #6366f1);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 16px;
+  border: 3px solid var(--border-color, rgba(99,102,241,0.2));
+  border-top-color: var(--ind-accent, #6366f1);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 2s; }
+}

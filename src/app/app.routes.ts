@@ -10,6 +10,7 @@ import { ForgotPasswordComponent } from './features/auth/forgot-password/forgot-
 import { ResetPasswordComponent } from './features/auth/reset-password/reset-password.component';
 import { VerifyEmailComponent } from './features/auth/verify-email/verify-email.component';
 import { ForbiddenComponent } from './features/auth/forbidden/forbidden.component';
+import { HandoffComponent } from './features/auth/handoff/handoff.component';
 import { OAuth2CallbackComponent } from './features/auth/oauth2-callback/oauth2-callback.component';
 
 export const routes: Routes = [
@@ -19,6 +20,7 @@ export const routes: Routes = [
     { path: 'forgot-password', component: ForgotPasswordComponent },
     { path: 'reset-password', component: ResetPasswordComponent },
     { path: 'verify-email', component: VerifyEmailComponent },
+    { path: 'auth/handoff', component: HandoffComponent },
     { path: 'oauth2/callback', component: OAuth2CallbackComponent },
 
     // ── Individual Paneli ──────────────────────────────────────────────────────
@@ -232,6 +234,11 @@ export const routes: Routes = [
                 path: 'questions',
                 loadComponent: () => import('./features/corporate/corp-questions/corp-questions.component')
                     .then(m => m.CorpQuestionsComponent)
+            },
+            {
+                path: 'security',
+                loadComponent: () => import('./features/corporate/corp-security/corp-security.component')
+                    .then(m => m.CorpSecurityComponent)
             },
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
         ]

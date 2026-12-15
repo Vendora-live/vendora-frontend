@@ -2,18 +2,18 @@
 
     <!-- Page Header -->
     <div class="page-header">
-        <h2>Corporate Upgrade Requests</h2>
-        <p>Review and approve/reject individual users applying for corporate seller status.</p>
+        <h2>{{ 'ADMIN_REQUESTS.title' | translate }}</h2>
+        <p>{{ 'ADMIN_REQUESTS.subtitle' | translate }}</p>
     </div>
 
     <!-- Success Banner -->
     <div *ngIf="successMessage" class="success-banner">
-        ✅ {{ successMessage }}
+        ✅ {{ successMessage | translate }}
     </div>
 
     <!-- Error Banner -->
     <div *ngIf="errorMessage && !isLoading" class="error-banner">
-        ⚠️ {{ errorMessage }}
+        ⚠️ {{ errorMessage | translate }}
     </div>
 
     <!-- Toolbar -->
@@ -21,26 +21,26 @@
 
         <!-- Status Filter -->
         <div class="filter-group">
-            <label>Filter by Status</label>
+            <label>{{ 'ADMIN_REQUESTS.filter' | translate }}</label>
             <div class="tab-buttons">
                 <button class="tab-btn" [ngClass]="{'active': selectedStatus === 'PENDING'}"
                     (click)="selectedStatus = 'PENDING'; loadByStatus()">
-                    ⏳ Pending
+                    ⏳ {{ 'STATUS.PENDING' | translate }}
                 </button>
                 <button class="tab-btn" [ngClass]="{'active': selectedStatus === 'APPROVED'}"
                     (click)="selectedStatus = 'APPROVED'; loadByStatus()">
-                    ✅ Approved
+                    ✅ {{ 'STATUS.APPROVED' | translate }}
                 </button>
                 <button class="tab-btn" [ngClass]="{'active': selectedStatus === 'REJECTED'}"
                     (click)="selectedStatus = 'REJECTED'; loadByStatus()">
-                    ❌ Rejected
+                    ❌ {{ 'STATUS.REJECTED' | translate }}
                 </button>
             </div>
         </div>
 
         <!-- Email Search -->
         <div class="search-group">
-            <label>Search by Email</label>
+            <label>{{ 'ADMIN_REQUESTS.search' | translate }}</label>
             <div class="search-input-row">
                 <input type="email" class="search-input" placeholder="user@example.com" [(ngModel)]="searchEmail"
                     (keyup.enter)="searchByEmail()" />
@@ -56,13 +56,13 @@
     <!-- Loading -->
     <div *ngIf="isLoading" class="loading-state">
         <div class="spinner"></div>
-        <p>Loading requests...</p>
+        <p>{{ 'ADMIN_REQUESTS.loading' | translate }}</p>
     </div>
 
     <!-- Empty State -->
     <div *ngIf="!isLoading && !errorMessage && requests.length === 0" class="empty-state">
         <div class="empty-icon">📭</div>
-        <p>No <strong>{{ selectedStatus | lowercase }}</strong> requests found.</p>
+        <p>{{ 'ADMIN_REQUESTS.empty' | translate }}</p>
     </div>
 
     <!-- Requests List -->
@@ -72,39 +72,39 @@
             <div class="card-header">
                 <div class="request-id">#{{ req.id }}</div>
                 <span class="status-badge" [ngClass]="getStatusClass(req.status)">
-                    {{ getStatusIcon(req.status) }} {{ req.status }}
+                    {{ getStatusIcon(req.status) }} {{ ('STATUS.' + req.status) | translate }}
                 </span>
             </div>
 
             <div class="card-body">
                 <div class="info-row">
-                    <span class="info-label">👤 User ID</span>
+                    <span class="info-label">👤 {{ 'ADMIN_REQUESTS.userId' | translate }}</span>
                     <span class="info-value">{{ req.userId }}</span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">🏢 Company</span>
+                    <span class="info-label">🏢 {{ 'ADMIN_REQUESTS.company' | translate }}</span>
                     <span class="info-value">{{ req.companyName }}</span>
                 </div>
                 <div class="info-row reason-row">
-                    <span class="info-label">📝 Reason</span>
+                    <span class="info-label">📝 {{ 'ADMIN_REQUESTS.reason' | translate }}</span>
                     <span class="info-value reason-text">{{ req.reason }}</span>
                 </div>
                 <div class="info-row" *ngIf="req.adminNote">
-                    <span class="info-label">💬 Admin Note</span>
+                    <span class="info-label">💬 {{ 'ADMIN_REQUESTS.adminNote' | translate }}</span>
                     <span class="info-value admin-note-text">{{ req.adminNote }}</span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">📅 Applied</span>
+                    <span class="info-label">📅 {{ 'ADMIN_REQUESTS.applied' | translate }}</span>
                     <span class="info-value">{{ req.createdAt | date:'dd MMM yyyy, HH:mm' }}</span>
                 </div>
             </div>
 
             <div class="card-footer">
                 <button class="review-btn" *ngIf="req.status === 'PENDING'" (click)="openReviewModal(req)">
-                    🔍 Review
+                    🔍 {{ 'ADMIN_REQUESTS.reviewBtn' | translate }}
                 </button>
                 <div class="reviewed-label" *ngIf="req.status !== 'PENDING'">
-                    Reviewed on {{ req.updatedAt | date:'dd MMM yyyy' }}
+                    {{ 'ADMIN_REQUESTS.reviewedOn' | translate }} {{ req.updatedAt | date:'dd MMM yyyy' }}
                 </div>
             </div>
         </div>
@@ -112,13 +112,13 @@
 
     <!-- Pagination -->
     <div class="pagination-controls" *ngIf="totalPages >= 0 && !isLoading && !isSearching">
-        <button class="btn-page" (click)="prevPage()" [disabled]="pageNumber === 0">← Previous</button>
-        <span class="page-info">Page {{ pageNumber + 1 }} of {{ totalPages }}</span>
-        <button class="btn-page" (click)="nextPage()" [disabled]="pageNumber >= totalPages - 1">Next →</button>
+        <button class="btn-page" (click)="prevPage()" [disabled]="pageNumber === 0">{{ 'COMMON.prevPage' | translate }}</button>
+        <span class="page-info">{{ 'COMMON.pagination' | translate: { current: pageNumber + 1, total: totalPages } }}</span>
+        <button class="btn-page" (click)="nextPage()" [disabled]="pageNumber >= totalPages - 1">{{ 'COMMON.nextPage' | translate }}</button>
     
         <div class="jump-to-page">
-            <input type="number" #pageInput min="1" [max]="totalPages" placeholder="Go to..." (keyup.enter)="goToPage(pageInput.value)" class="page-input">
-            <button class="btn-page" (click)="goToPage(pageInput.value)">Go</button>
+            <input type="number" #pageInput min="1" [max]="totalPages" [placeholder]="'COMMON.goToPage' | translate" (keyup.enter)="goToPage(pageInput.value)" class="page-input">
+            <button class="btn-page" (click)="goToPage(pageInput.value)">{{ 'COMMON.goTo' | translate }}</button>
         </div>
     </div>
 
@@ -129,59 +129,58 @@
     <div class="modal-content" (click)="$event.stopPropagation()">
 
         <div class="modal-header">
-            <h3>Review Request <span class="modal-id">#{{ selectedRequest?.id }}</span></h3>
+            <h3>{{ 'ADMIN_REQUESTS.review' | translate }} <span class="modal-id">#{{ selectedRequest?.id }}</span></h3>
             <button class="modal-close" (click)="closeReviewModal()">✕</button>
         </div>
 
         <!-- Summary -->
         <div class="modal-summary">
-            <div class="modal-detail"><strong>Company:</strong> {{ selectedRequest?.companyName }}</div>
-            <div class="modal-detail"><strong>Reason:</strong> {{ selectedRequest?.reason }}</div>
+            <div class="modal-detail"><strong>{{ 'ADMIN_REQUESTS.company' | translate }}:</strong> {{ selectedRequest?.companyName }}</div>
+            <div class="modal-detail"><strong>{{ 'ADMIN_REQUESTS.reason' | translate }}:</strong> {{ selectedRequest?.reason }}</div>
         </div>
 
         <!-- Error -->
         <div *ngIf="reviewError" class="error-banner" style="margin-bottom: 1rem;">
-            ⚠️ {{ reviewError }}
+            ⚠️ {{ reviewError | translate }}
         </div>
 
         <!-- Decision -->
         <div class="form-group">
-            <label>Decision</label>
+            <label>{{ 'ADMIN_REQUESTS.decision' | translate }}</label>
             <div class="decision-buttons">
                 <button class="decision-btn approve-btn" [ngClass]="{'selected': reviewDecision === 'APPROVED'}"
                     (click)="reviewDecision = 'APPROVED'">
-                    ✅ Approve
+                    ✅ {{ 'ADMIN_REQUESTS.approve' | translate }}
                 </button>
                 <button class="decision-btn reject-btn" [ngClass]="{'selected': reviewDecision === 'REJECTED'}"
                     (click)="reviewDecision = 'REJECTED'">
-                    ❌ Reject
+                    ❌ {{ 'ADMIN_REQUESTS.reject' | translate }}
                 </button>
             </div>
             <p class="decision-hint" *ngIf="reviewDecision === 'APPROVED'">
-                ✅ Approving will change the user's role to <strong>CORPORATE</strong> and automatically create their
-                store named "<em>{{ selectedRequest?.companyName }}</em>".
+                ✅ {{ 'ADMIN_REQUESTS.approveHint' | translate: { store: selectedRequest?.companyName } }}
             </p>
             <p class="decision-hint rejected-hint" *ngIf="reviewDecision === 'REJECTED'">
-                ❌ The user will remain as INDIVIDUAL with no changes made.
+                ❌ {{ 'ADMIN_REQUESTS.rejectHint' | translate }}
             </p>
         </div>
 
         <!-- Admin Note -->
         <div class="form-group">
-            <label>Admin Note <span class="optional">(optional)</span></label>
-            <textarea class="form-control" placeholder="Leave a message for the user..." [(ngModel)]="adminNote"
+            <label>{{ 'ADMIN_REQUESTS.adminNote' | translate }} <span class="optional">{{ 'ADMIN_REQUESTS.optional' | translate }}</span></label>
+            <textarea class="form-control" [placeholder]="'ADMIN_REQUESTS.notePlaceholder' | translate" [(ngModel)]="adminNote"
                 rows="3" maxlength="500"></textarea>
         </div>
 
         <!-- Modal Actions -->
         <div class="modal-actions">
-            <button class="modal-cancel-btn" (click)="closeReviewModal()" [disabled]="isReviewing">Cancel</button>
+            <button class="modal-cancel-btn" (click)="closeReviewModal()" [disabled]="isReviewing">{{ 'COMMON.cancel' | translate }}</button>
             <button class="modal-submit-btn" [ngClass]="reviewDecision === 'APPROVED' ? 'btn-approve' : 'btn-reject'"
                 (click)="submitReview()" [disabled]="isReviewing">
                 <span *ngIf="!isReviewing">
-                    {{ reviewDecision === 'APPROVED' ? '✅ Confirm Approval' : '❌ Confirm Rejection' }}
+                    {{ reviewDecision === 'APPROVED' ? '✅' : '❌' }} {{ (reviewDecision === 'APPROVED' ? 'ADMIN_REQUESTS.submitApprove' : 'ADMIN_REQUESTS.submitReject') | translate }}
                 </span>
-                <span *ngIf="isReviewing">Processing...</span>
+                <span *ngIf="isReviewing">{{ 'COMMON.processing' | translate }}</span>
             </button>
         </div>
     </div>

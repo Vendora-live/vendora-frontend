@@ -8,6 +8,7 @@ import { ChatHistorySidebarComponent } from './chat-history-sidebar/chat-history
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import { TranslateModule } from '@ngx-translate/core';
 
 type GuardrailType = 'INJECTION' | 'SCOPE' | 'ACCESS' | 'SECURITY' | 'SQL_INJECTION' | 'RATE_LIMIT' | 'WRITE_ATTEMPT' | 'EXFILTRATION' | 'CONTEXT_POISON';
 
@@ -44,7 +45,7 @@ interface ChatMessage {
 @Component({
     selector: 'app-chatbot',
     standalone: true,
-    imports: [CommonModule, FormsModule, DecimalPipe, ChatHistorySidebarComponent],
+    imports: [TranslateModule, CommonModule, FormsModule, DecimalPipe, ChatHistorySidebarComponent],
     templateUrl: './chatbot.component.html',
     styleUrl: './chatbot.component.css'
 })
@@ -78,11 +79,11 @@ export class ChatbotComponent implements OnInit {
     private streamInterval: ReturnType<typeof setInterval> | null = null;
 
     private readonly STREAM_STEPS = [
-        { icon: '🛡', label: 'GuardrailsAgent running...' },
-        { icon: '✍️', label: 'Writing SQL query...' },
-        { icon: '🗄', label: 'Executing database query...' },
-        { icon: '📊', label: 'AnalysisAgent processing...' },
-        { icon: '📈', label: 'Building visualization...' },
+        { icon: '🛡', label: 'CHATBOT.step1' },
+        { icon: '✍️', label: 'CHATBOT.step2' },
+        { icon: '🗄', label: 'CHATBOT.step3' },
+        { icon: '📊', label: 'CHATBOT.step4' },
+        { icon: '📈', label: 'CHATBOT.step5' },
     ];
 
     private startStreamingStatus(): void {

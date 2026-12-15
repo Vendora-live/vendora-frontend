@@ -71,16 +71,16 @@
           <td class="order-date">{{ order.orderDate | date:'mediumDate' }}</td>
           <td class="order-items">
             <span *ngIf="order.subOrders && order.subOrders.length > 0">
-              {{ order.subOrders.length }} package(s)
+              {{ order.subOrders.length }} {{ 'HISTORY.packagesUnit' | translate }}
             </span>
             <span *ngIf="order.items && order.items.length > 0 && (!order.subOrders || order.subOrders.length === 0)">
-              {{ order.items.length }} item(s)
+              {{ order.items.length }} {{ 'HISTORY.itemsUnit' | translate }}
             </span>
           </td>
           <td class="order-total">{{ order.grandTotal | currency:'TRY':'₺':'1.2-2' }}</td>
           <td>
             <span class="status-badge" [ngClass]="getStatusClass(order.status)">
-              {{ getStatusIcon(order.status) }} {{ order.status }}
+              {{ getStatusIcon(order.status) }} {{ ('STATUS.' + order.status) | translate }}
             </span>
           </td>
           <td>

@@ -8,6 +8,8 @@ export enum MembershipType {
 
 export interface DtoCustomerProfile extends BaseDto {
   userId?: number;
+  firstName?: string | null;
+  lastName?: string | null;
   age?: number;
   city?: string;
   state?: string;
@@ -16,6 +18,8 @@ export interface DtoCustomerProfile extends BaseDto {
 }
 
 export interface DtoCustomerProfileRequest {
+  firstName?: string | null;
+  lastName?: string | null;
   age?: number;
   city?: string;
   state?: string;

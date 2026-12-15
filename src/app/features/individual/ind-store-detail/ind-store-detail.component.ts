@@ -74,7 +74,7 @@ export class IndStoreDetailComponent implements OnInit {
       this.reviewRequest.storeId = this.storeId;
       this.fetchStoreData();
     } else {
-      this.errorMessage = 'Invalid store ID.';
+      this.errorMessage = 'STORE_DETAIL.invalidId';
       this.isLoading = false;
     }
   }
@@ -97,7 +97,7 @@ export class IndStoreDetailComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error fetching store', err);
-        this.errorMessage = 'Failed to load store information.';
+        this.errorMessage = 'STORE_DETAIL.loadError';
         this.isLoading = false;
       }
     });
@@ -114,7 +114,7 @@ export class IndStoreDetailComponent implements OnInit {
         },
         error: (err) => {
             console.error('Error fetching store products', err);
-            this.errorMessage = 'Failed to load store products.';
+            this.errorMessage = 'STORE_DETAIL.productsError';
             this.isLoading = false;
         }
     });
@@ -198,7 +198,7 @@ export class IndStoreDetailComponent implements OnInit {
   }
 
   addToCart(product: Product): void {
-    alert(`${product.name} added to cart!`);
+    alert(this.translate.instant('PRODUCTS.added', { name: product.name }));
   }
 
   getImageUrl(product: Product): string {

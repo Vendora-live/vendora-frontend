@@ -46,7 +46,7 @@ export class IndWishlistComponent implements OnInit {
     this.isLoading = true;
     this.wishlistService.getMyWishlist({ pageNumber: this.pageNumber, pageSize: this.pageSize })
       .pipe(catchError(() => {
-        this.toastService.showError('Failed to load wishlist.');
+        this.toastService.showError('MY_WISHLIST.loadError');
         this.isLoading = false;
         return of(null);
       }))
@@ -64,11 +64,11 @@ export class IndWishlistComponent implements OnInit {
       .subscribe({
         next: () => {
           this.items = this.items.filter(i => i.id !== item.id);
-          this.toastService.showSuccess(`Removed from wishlist`);
+          this.toastService.showSuccess('MY_WISHLIST.removedFromWishlist');
           this.removingId = null;
         },
         error: () => {
-          this.toastService.showError('Failed to remove item.');
+          this.toastService.showError('MY_WISHLIST.removeError');
           this.removingId = null;
         }
       });
@@ -77,7 +77,7 @@ export class IndWishlistComponent implements OnInit {
   addToCart(item: DtoWishlistItem): void {
     if (!item.productId || item.stockQuantity === 0) return;
     this.cartService.addItemToCart({ productId: item.productId, quantity: 1 }).subscribe({
-      next: () => this.toastService.showSuccess(`🛒 ${item.productName} added to cart!`)
+      next: () => this.toastService.showSuccess('PRODUCTS.added', { name: item.productName })
     });
   }
 

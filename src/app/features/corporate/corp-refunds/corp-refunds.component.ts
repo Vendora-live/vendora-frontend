@@ -8,6 +8,7 @@ import { DtoRefundResponse, RefundRequestStatus } from '../../../shared/models/r
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
+import { extractErrorMessage } from '../../../core/utils/error.util';
 
 @Component({
   selector: 'app-corp-refunds',
@@ -57,7 +58,7 @@ export class CorpRefundsComponent implements OnInit {
     this.isLoading = true;
     this.refundService.getStoreRequests(this.selectedStoreId, { pageNumber: this.pageNumber, pageSize: this.pageSize }).pipe(
       catchError(err => {
-        this.toastService.showError('Failed to load refund requests. ' + (err.error?.exception?.message || ''));
+        this.toastService.showError(extractErrorMessage(err, 'CORP_REFUNDS.loadError'));
         this.isLoading = false;
         return of(null);
       })
@@ -73,7 +74,7 @@ export class CorpRefundsComponent implements OnInit {
     this.approvingId = refundId;
     this.refundService.approve(refundId, this.selectedStoreId).pipe(
       catchError(err => {
-        this.toastService.showError('Failed to approve refund. ' + (err.error?.exception?.message || ''));
+        this.toastService.showError(extractErrorMessage(err, 'CORP_REFUNDS.approveError'));
         this.approvingId = null;
         return of(null);
       })
@@ -81,7 +82,7 @@ export class CorpRefundsComponent implements OnInit {
       if (res) {
         const idx = this.refunds.findIndex(r => r.id === refundId);
         if (idx !== -1) this.refunds[idx] = res;
-        this.toastService.showSuccess('Refund approved successfully.');
+        this.toastService.showSuccess('CORP_REFUNDS.approved');
       }
       this.approvingId = null;
     });
@@ -104,7 +105,7 @@ export class CorpRefundsComponent implements OnInit {
     this.submittingReject = true;
     this.refundService.reject(this.rejectingRefundId, this.selectedStoreId, { rejectionReason: this.rejectionReason }).pipe(
       catchError(err => {
-        this.toastService.showError('Failed to reject refund. ' + (err.error?.exception?.message || ''));
+        this.toastService.showError(extractErrorMessage(err, 'CORP_REFUNDS.rejectError'));
         this.submittingReject = false;
         return of(null);
       })
@@ -112,7 +113,7 @@ export class CorpRefundsComponent implements OnInit {
       if (res) {
         const idx = this.refunds.findIndex(r => r.id === this.rejectingRefundId);
         if (idx !== -1) this.refunds[idx] = res;
-        this.toastService.showSuccess('Refund request rejected.');
+        this.toastService.showSuccess('CORP_REFUNDS.rejected');
         this.closeRejectModal();
       }
       this.submittingReject = false;

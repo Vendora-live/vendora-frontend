@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { extractErrorMessage } from '../../../core/utils/error.util';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -7,7 +8,7 @@ import { StoreService } from '../../../core/services/store.service';
 import { CategoryService } from '../../../core/services/category.service';
 import { BulkImportResponse, BulkImportRow, Product, ProductImage, ProductRequest } from '../../../shared/models/product';
 import { Category } from '../../../shared/models/category';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-corp-products',
@@ -16,6 +17,7 @@ import { TranslateModule } from '@ngx-translate/core';
   styleUrl: './corp-products.component.css'
 })
 export class CorpProductsComponent implements OnInit {
+  private translate = inject(TranslateService);
 
   categories: Category[] = [];
   products: Product[] = [];
@@ -269,7 +271,7 @@ export class CorpProductsComponent implements OnInit {
   }
 
   deleteProduct(productId: number): void {
-    if (confirm('Are you sure you want to delete this product?')) {
+    if (confirm(this.translate.instant('CORP_PRODUCTS.deleteConfirm'))) {
       this.productService.deleteProduct(productId).subscribe({
         next: () => this.products = this.products.filter(p => p.id !== productId),
         error: (err) => console.error('Error deleting product', err)
@@ -325,7 +327,7 @@ export class CorpProductsComponent implements OnInit {
         }
       },
       error: (err) => {
-        this.importError = err?.error?.errorMessage || 'Import failed. Please check the file and try again.';
+        this.importError = extractErrorMessage(err, 'CORP_PRODUCTS.importError');
         this.isImporting = false;
       }
     });

@@ -20,6 +20,8 @@ export class RegisterComponent {
 
   registerForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
+    firstName: ['', [Validators.required, Validators.maxLength(50), Validators.pattern(/\S/)]],
+    lastName: ['', [Validators.required, Validators.maxLength(50), Validators.pattern(/\S/)]],
     password: ['', [Validators.required, Validators.minLength(6)]],
     confirmPassword: ['', [Validators.required]],
     age: [null as number | null, [Validators.min(1), Validators.max(150)]],
@@ -37,24 +39,25 @@ export class RegisterComponent {
   onRegister() {
     this.errorMessage = '';
     this.successMessage = '';
-    this.isLoading = true;
 
     if (this.registerForm.valid) {
-      const { email, password, confirmPassword, age, city, state, country } = this.registerForm.value;
+      const { email, firstName, lastName, password, confirmPassword, age, city, state, country } = this.registerForm.value;
 
       if (password !== confirmPassword) {
-        this.errorMessage = 'Passwords do not match.';
+        this.errorMessage = 'AUTH.register.passwordMismatch';
         return;
       }
 
-      this.authService.register(email!, password!, age, city, state, country).subscribe({
+      this.isLoading = true;
+
+      this.authService.register(email!, firstName!.trim(), lastName!.trim(), password!, age, city, state, country).subscribe({
         next: (message: string) => {
-          this.successMessage = message || 'Registration successful. Please check your email to verify your account.';
+          this.successMessage = 'AUTH_MSG.registered';
           this.registerForm.reset();
           this.isLoading = false;
         },
         error: (err) => {
-          this.errorMessage = extractErrorMessage(err, 'Registration failed. Please try again.');
+          this.errorMessage = extractErrorMessage(err, 'AUTH_MSG.registerError');
           this.registerForm.reset();
           this.isLoading = false;
         }

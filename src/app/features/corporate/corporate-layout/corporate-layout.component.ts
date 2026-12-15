@@ -1,6 +1,7 @@
 import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { Router, RouterLink, RouterOutlet, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { CustomerProfileService } from '../../../core/services/customer-profile.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { ToastService, ToastMessage } from '../../../core/services/toast.service';
@@ -25,6 +26,7 @@ export class CorporateLayoutComponent implements OnInit, OnDestroy {
 
   corp_email: String | null = this.authService.getCurrentUserEmail();
   corp_email_parsed = this.corp_email?.split('@')[0];
+  profiles = inject(CustomerProfileService);
 
   toastMessage: ToastMessage | null = null;
   private toastTimeout: any;
@@ -32,6 +34,7 @@ export class CorporateLayoutComponent implements OnInit, OnDestroy {
   sidebarOpen = signal(false);
 
   ngOnInit() {
+    this.profiles.loadDisplayName();
     this.toastService.toast$.subscribe(msg => {
       this.toastMessage = msg;
       if (this.toastTimeout) clearTimeout(this.toastTimeout);

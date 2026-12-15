@@ -9,6 +9,7 @@ import { catchError, switchMap, takeWhile } from 'rxjs/operators';
 import { of, interval, Subscription } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { TranslateModule } from '@ngx-translate/core';
+import { extractErrorMessage } from '../../../core/utils/error.util';
 
 declare var Stripe: any;
 
@@ -42,13 +43,13 @@ export class IndOrdersComponent implements OnInit, OnDestroy {
 
     this.route.queryParams.subscribe(params => {
       if (params['payment'] === 'success') {
-        this.toastService.showSuccess('Payment completed successfully!');
+        this.toastService.showSuccess('ORDERS.paid');
         const orderId = params['orderId'] ? Number(params['orderId']) : null;
         if (orderId) {
           this.pollUntilPaid(orderId);
         }
       } else if (params['payment'] === 'cancel') {
-        this.toastService.showError('Payment cancelled.');
+        this.toastService.showError('ORDERS.payCancelled');
       }
     });
   }
@@ -81,7 +82,7 @@ export class IndOrdersComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.orderService.getMyOrders({ pageNumber: 0, pageSize: 1000 }).pipe(
       catchError(() => {
-        this.toastService.showError('Failed to load orders.');
+        this.toastService.showError('ORDERS.loadError');
         this.isLoading = false;
         return of(null);
       })
@@ -122,14 +123,14 @@ export class IndOrdersComponent implements OnInit, OnDestroy {
     this.cancellingId = orderId;
     this.orderService.cancel(orderId).pipe(
       catchError(err => {
-        this.toastService.showError('Failed to cancel order. ' + (err.error?.exception?.message || ''));
+        this.toastService.showError(extractErrorMessage(err, 'ORDERS.cancelError'));
         this.cancellingId = null;
         this.loadOrders(); // payment may have arrived: the backend then marks it PAID
         return of(null);
       })
     ).subscribe(res => {
       if (res !== null) {
-        this.toastService.showSuccess('Order cancelled successfully.');
+        this.toastService.showSuccess('ORDERS.cancelled');
         this.loadOrders();
       }
       this.cancellingId = null;
@@ -141,14 +142,14 @@ export class IndOrdersComponent implements OnInit, OnDestroy {
     this.payingId = orderId;
     this.paymentService.create({ orderId }).pipe(
       catchError(err => {
-        this.toastService.showError('Payment initiation failed. ' + (err.error?.exception?.message || ''));
+        this.toastService.showError(extractErrorMessage(err, 'ORDERS.payError'));
         this.payingId = null;
         this.loadOrders(); // already paid: the backend may have just marked it PAID
         return of(null);
       })
     ).subscribe(payment => {
       if (payment && payment.transactionKey) {
-        this.toastService.showSuccess('Redirecting to payment...');
+        this.toastService.showSuccess('ORDERS.redirecting');
         const stripe = Stripe(environment.stripePublicKey);
         stripe.redirectToCheckout({ sessionId: payment.transactionKey }).then((result: any) => {
           if (result.error) {

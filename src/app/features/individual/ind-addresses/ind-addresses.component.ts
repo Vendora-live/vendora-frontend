@@ -6,7 +6,8 @@ import { ToastService } from '../../../core/services/toast.service';
 import { DtoAddress, DtoAddressRequest } from '../../../shared/models/address';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { extractErrorMessage } from '../../../core/utils/error.util';
 
 @Component({
   selector: 'app-ind-addresses',
@@ -16,6 +17,7 @@ import { TranslateModule } from '@ngx-translate/core';
   styleUrl: './ind-addresses.component.css'
 })
 export class IndAddressesComponent implements OnInit {
+  private translate = inject(TranslateService);
   private addressService = inject(AddressService);
   private toastService = inject(ToastService);
 
@@ -50,7 +52,7 @@ export class IndAddressesComponent implements OnInit {
     this.isLoading = true;
     this.addressService.findMyAddresses({ pageNumber: this.pageNumber, pageSize: this.pageSize }).pipe(
       catchError(() => {
-        this.toastService.showError('Failed to load addresses.');
+        this.toastService.showError('ADDRESSES.loadError');
         this.isLoading = false;
         return of(null);
       })
@@ -101,7 +103,7 @@ export class IndAddressesComponent implements OnInit {
 
   saveAddress(): void {
     if (!this.addressForm.city || !this.addressForm.district || !this.addressForm.fullAddress || !this.addressForm.phoneNumber || !this.addressForm.zipCode) {
-      this.toastService.showError('Please fill all required fields.');
+      this.toastService.showError('ADDRESSES.fillRequired');
       return;
     }
 
@@ -110,13 +112,13 @@ export class IndAddressesComponent implements OnInit {
     if (this.isEditing && this.editingId) {
       this.addressService.updateAddress(this.editingId, this.addressForm).pipe(
         catchError(err => {
-          this.toastService.showError('Failed to update address. ' + (err.error?.exception?.message || ''));
+          this.toastService.showError(extractErrorMessage(err, 'ADDRESSES.updateError'));
           this.isSubmitting = false;
           return of(null);
         })
       ).subscribe(res => {
         if (res) {
-          this.toastService.showSuccess('Address updated successfully.');
+          this.toastService.showSuccess('ADDRESSES.updated');
           this.closeModal();
           this.loadAddresses();
         }
@@ -125,13 +127,13 @@ export class IndAddressesComponent implements OnInit {
     } else {
       this.addressService.createAddress(this.addressForm).pipe(
         catchError(err => {
-          this.toastService.showError('Failed to create address. ' + (err.error?.exception?.message || ''));
+          this.toastService.showError(extractErrorMessage(err, 'ADDRESSES.createError'));
           this.isSubmitting = false;
           return of(null);
         })
       ).subscribe(res => {
         if (res) {
-          this.toastService.showSuccess('Address added successfully.');
+          this.toastService.showSuccess('ADDRESSES.created');
           this.closeModal();
           this.loadAddresses();
         }
@@ -141,17 +143,17 @@ export class IndAddressesComponent implements OnInit {
   }
 
   deleteAddress(id: number): void {
-    if (confirm('Are you sure you want to delete this address?')) {
+    if (confirm(this.translate.instant('ADDRESSES.deleteConfirm'))) {
       this.deletingId = id;
       this.addressService.deleteAddress(id).pipe(
         catchError(err => {
-          this.toastService.showError('Failed to delete address. ' + (err.error?.exception?.message || ''));
+          this.toastService.showError(extractErrorMessage(err, 'ADDRESSES.deleteError'));
           this.deletingId = null;
           return of(null);
         })
       ).subscribe(res => {
         if (res !== null) {
-          this.toastService.showSuccess('Address deleted successfully.');
+          this.toastService.showSuccess('ADDRESSES.deleted');
           this.loadAddresses();
         }
         this.deletingId = null;

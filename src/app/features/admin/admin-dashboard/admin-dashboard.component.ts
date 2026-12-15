@@ -9,7 +9,7 @@ import { DtoOrder, OrderStatus } from '../../../shared/models/order';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Chart, registerables } from 'chart.js';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 Chart.register(...registerables);
 
@@ -21,6 +21,7 @@ Chart.register(...registerables);
   styleUrl: './admin-dashboard.component.css'
 })
 export class AdminDashboardComponent implements OnInit, AfterViewInit, OnDestroy {
+  private translate = inject(TranslateService);
   private orderService = inject(OrderService);
   private userService = inject(UserService);
   private storeService = inject(StoreService);
@@ -178,7 +179,7 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit, OnDestroy
           labels,
           datasets: [
             {
-              label: 'Orders',
+              label: this.translate.instant('ADMIN_DASH.orders'),
               data: this.dailyTrend.map(d => d.count),
               backgroundColor: 'rgba(99,102,241,0.7)',
               borderRadius: 6,
@@ -186,7 +187,7 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit, OnDestroy
               yAxisID: 'y'
             },
             {
-              label: 'Revenue (₺)',
+              label: this.translate.instant('ADMIN_DASH.revenue'),
               data: this.dailyTrend.map(d => d.revenue),
               type: 'line',
               borderColor: '#22c55e',
@@ -216,7 +217,7 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit, OnDestroy
       this.charts.push(new Chart(this.statusChartRef.nativeElement, {
         type: 'doughnut',
         data: {
-          labels: this.statusDistribution.map(d => d.status),
+          labels: this.statusDistribution.map(d => this.translate.instant('STATUS.' + d.status)),
           datasets: [{
             data: this.statusDistribution.map(d => d.count),
             backgroundColor: this.statusDistribution.map(d => d.color),

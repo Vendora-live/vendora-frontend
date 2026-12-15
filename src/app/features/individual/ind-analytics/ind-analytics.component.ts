@@ -6,6 +6,7 @@ import { DtoOrder, OrderStatus } from '../../../shared/models/order';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Chart, registerables } from 'chart.js';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 Chart.register(...registerables);
 
@@ -16,11 +17,12 @@ interface StoreData { name: string; spent: number; count: number; }
 @Component({
   selector: 'app-ind-analytics',
   standalone: true,
-  imports: [CommonModule],
+  imports: [TranslateModule, CommonModule],
   templateUrl: './ind-analytics.component.html',
   styleUrl: './ind-analytics.component.css'
 })
 export class IndAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
+  private translate = inject(TranslateService);
   private orderService = inject(OrderService);
   private toastService = inject(ToastService);
 
@@ -64,7 +66,7 @@ export class IndAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isLoading = true;
     this.orderService.getMyOrders({ pageNumber: 0, pageSize: 100 }).pipe(
       catchError(() => {
-        this.toastService.showError('Failed to load analytics data.');
+        this.toastService.showError('SPENDING.loadError');
         this.isLoading = false;
         return of(null);
       })
@@ -127,11 +129,11 @@ export class IndAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.orders.forEach(o => {
       if (o.subOrders && o.subOrders.length > 0) {
         o.subOrders.forEach(sub => {
-          const name = sub.storeName || 'Unknown Store';
+          const name = sub.storeName || this.translate.instant('SPENDING.unknownStore');
           storeMap.set(name, (storeMap.get(name) || 0) + sub.grandTotal);
         });
       } else {
-        const name = o.storeName || 'Unknown Store';
+        const name = o.storeName || this.translate.instant('SPENDING.unknownStore');
         storeMap.set(name, (storeMap.get(name) || 0) + o.grandTotal);
       }
     });
@@ -182,7 +184,7 @@ export class IndAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
         data: {
           labels: this.monthlyData.map(d => d.month),
           datasets: [{
-            label: 'Spending (₺)',
+            label: this.translate.instant('SPENDING.spending'),
             data: this.monthlyData.map(d => d.spent),
             borderColor: '#6366f1',
             backgroundColor: 'rgba(99,102,241,0.1)',
@@ -237,7 +239,7 @@ export class IndAnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
         data: {
           labels: this.storeData.map(d => d.name),
           datasets: [{
-            label: 'Total Spent (₺)',
+            label: this.translate.instant('SPENDING.totalSpentTry'),
             data: this.storeData.map(d => d.spent),
             backgroundColor: 'rgba(99,102,241,0.7)',
             borderRadius: 6,

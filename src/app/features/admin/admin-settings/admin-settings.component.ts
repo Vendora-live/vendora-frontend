@@ -2,11 +2,12 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../../../core/services/toast.service';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-admin-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslateModule, CommonModule, FormsModule],
   templateUrl: './admin-settings.component.html',
   styleUrl: './admin-settings.component.css'
 })
@@ -29,7 +30,7 @@ export class AdminSettingsComponent {
     // Simulate API call
     setTimeout(() => {
       this.isSaving = false;
-      this.toastService.showSuccess('Settings updated successfully!');
+      this.toastService.showSuccess('ADMIN_SETTINGS.saved');
       if (this.settings.defaultTheme === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
       } else {

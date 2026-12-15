@@ -10,13 +10,13 @@
   <div class="sidebar-header">
     <div class="header-left">
       <lucide-icon [img]="icons.History" [size]="18" class="header-icon"></lucide-icon>
-      <span class="header-title">Chat History</span>
+      <span class="header-title">{{ 'CHAT_HISTORY.title' | translate }}</span>
     </div>
     <div class="header-actions">
-      <button class="icon-btn new-chat-btn" (click)="onNewChat()" title="New Chat">
+      <button class="icon-btn new-chat-btn" (click)="onNewChat()" [title]="'CHAT_HISTORY.new' | translate">
         <lucide-icon [img]="icons.Plus" [size]="16"></lucide-icon>
       </button>
-      <button class="icon-btn close-sidebar-btn" (click)="close()" title="Close">
+      <button class="icon-btn close-sidebar-btn" (click)="close()" [title]="'COMMON.close' | translate">
         <lucide-icon [img]="icons.X" [size]="16"></lucide-icon>
       </button>
     </div>
@@ -29,7 +29,7 @@
       type="text"
       [(ngModel)]="searchQuery"
       (input)="onSearch()"
-      placeholder="Search conversations..."
+      [placeholder]="'CHAT_HISTORY.search' | translate"
       class="search-input"
     />
   </div>
@@ -40,15 +40,15 @@
     @if (isLoading) {
       <div class="loading-state">
         <div class="spinner"></div>
-        <span>Loading history...</span>
+        <span>{{ 'CHAT_HISTORY.loading' | translate }}</span>
       </div>
     }
 
     @if (!isLoading && groups.length === 0) {
       <div class="empty-state">
         <lucide-icon [img]="icons.MessageSquare" [size]="32" class="empty-icon"></lucide-icon>
-        <p>No conversations yet</p>
-        <span class="empty-hint">Start a new chat to begin</span>
+        <p>{{ 'CHAT_HISTORY.empty' | translate }}</p>
+        <span class="empty-hint">{{ 'CHAT_HISTORY.emptyDesc' | translate }}</span>
       </div>
     }
 
@@ -85,10 +85,10 @@
               <lucide-icon [img]="icons.MessageSquare" [size]="14" class="item-icon"></lucide-icon>
               <span class="item-title">{{ item.title }}</span>
               <div class="item-actions">
-                <button class="icon-btn rename-btn" (click)="startRename(item, $event)" title="Rename">
+                <button class="icon-btn rename-btn" (click)="startRename(item, $event)" [title]="'CHAT_HISTORY.rename' | translate">
                   <lucide-icon [img]="icons.Pencil" [size]="13"></lucide-icon>
                 </button>
-                <button class="icon-btn delete-btn" (click)="deleteItem(item, $event)" title="Delete">
+                <button class="icon-btn delete-btn" (click)="deleteItem(item, $event)" [title]="'COMMON.delete' | translate">
                   <lucide-icon [img]="icons.Trash2" [size]="13"></lucide-icon>
                 </button>
               </div>

@@ -7,6 +7,7 @@ import { DtoCouponResponse, DtoCreateCouponRequest, CouponType } from '../../../
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
+import { extractErrorMessage } from '../../../core/utils/error.util';
 
 @Component({
   selector: 'app-corp-coupons',
@@ -44,7 +45,7 @@ export class CorpCouponsComponent implements OnInit {
     this.isLoading = true;
     this.couponService.getMyCoupons({ pageNumber: this.pageNumber, pageSize: this.pageSize }).pipe(
       catchError(() => {
-        this.toastService.showError('Failed to load coupons.');
+        this.toastService.showError('COUPONS.loadError');
         this.isLoading = false;
         return of(null);
       })
@@ -69,14 +70,14 @@ export class CorpCouponsComponent implements OnInit {
     this.isSubmitting = true;
     this.couponService.createCoupon(this.form).pipe(
       catchError(err => {
-        this.toastService.showError(err.error?.exception?.message || 'Failed to create coupon.');
+        this.toastService.showError(extractErrorMessage(err, 'COUPONS.createError'));
         this.isSubmitting = false;
         return of(null);
       })
     ).subscribe(res => {
       if (res) {
         this.coupons = [res, ...this.coupons];
-        this.toastService.showSuccess('Coupon created successfully!');
+        this.toastService.showSuccess('COUPONS.created');
         this.closeCreateForm();
       }
       this.isSubmitting = false;
@@ -98,13 +99,13 @@ export class CorpCouponsComponent implements OnInit {
     this.isDeleting = true;
     this.couponService.deleteCoupon(this.deletingId).pipe(
       catchError(err => {
-        this.toastService.showError(err.error?.exception?.message || 'Failed to delete coupon.');
+        this.toastService.showError(extractErrorMessage(err, 'COUPONS.deleteError'));
         this.isDeleting = false;
         return of(null);
       })
     ).subscribe(() => {
       this.coupons = this.coupons.filter(c => c.id !== this.deletingId);
-      this.toastService.showSuccess('Coupon deleted.');
+      this.toastService.showSuccess('COUPONS.deleted');
       this.cancelDelete();
       this.isDeleting = false;
     });

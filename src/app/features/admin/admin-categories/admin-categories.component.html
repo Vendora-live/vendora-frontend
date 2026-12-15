@@ -3,34 +3,34 @@
     <!-- Header -->
     <div class="cat-page-header">
         <div>
-            <h2>Taxonomy &amp; Categories</h2>
-            <p>Manage product categories to keep the platform organized.</p>
+            <h2>{{ 'ADMIN_CATEGORIES.title' | translate }}</h2>
+            <p>{{ 'ADMIN_CATEGORIES.subtitle' | translate }}</p>
         </div>
         <button class="cat-add-btn" (click)="openCreateModal()">
-            ➕ Add Category
+            ➕ {{ 'ADMIN_CATEGORIES.add' | translate }}
         </button>
     </div>
 
     <!-- Success Banner -->
     <div class="cat-success-banner" *ngIf="successMessage">
-        ✅ {{ successMessage }}
+        ✅ {{ successMessage | translate }}
     </div>
 
     <!-- Error Banner -->
     <div class="cat-error-banner" *ngIf="errorMessage && !isLoading">
-        ⚠️ {{ errorMessage }}
+        ⚠️ {{ errorMessage | translate }}
     </div>
 
     <!-- Loading -->
     <div class="cat-loading" *ngIf="isLoading">
         <div class="cat-spinner"></div>
-        <p>Loading categories...</p>
+        <p>{{ 'ADMIN_CATEGORIES.loading' | translate }}</p>
     </div>
 
     <!-- Empty -->
     <div class="cat-empty" *ngIf="!isLoading && !errorMessage && categories.length === 0">
         <div class="cat-empty-icon">📁</div>
-        <p>No categories yet. Click <strong>Add Category</strong> to get started.</p>
+        <p>{{ 'ADMIN_CATEGORIES.empty' | translate }}</p>
     </div>
 
     <!-- Grid -->
@@ -42,12 +42,12 @@
             </div>
             <h3 class="cat-name">{{ cat.name }}</h3>
             <p class="cat-parent">
-                {{ cat.parentId ? ('Parent ID: ' + cat.parentId) : 'Root Category' }}
+                {{ cat.parentId ? (('ADMIN_CATEGORIES.parentShort' | translate) + cat.parentId) : ('ADMIN_CATEGORIES.root' | translate) }}
             </p>
-            <p class="cat-date">Created: {{ cat.createdAt | date:'dd MMM yyyy' }}</p>
+            <p class="cat-date">{{ 'ADMIN_CATEGORIES.created' | translate }} {{ cat.createdAt | date:'dd MMM yyyy' }}</p>
             <div class="cat-card-footer">
-                <button class="cat-edit-btn" (click)="openEditModal(cat)">✏️ Edit</button>
-                <button class="cat-delete-btn" (click)="deleteCategory(cat.id)">🗑️ Delete</button>
+                <button class="cat-edit-btn" (click)="openEditModal(cat)">✏️ {{ 'COMMON.edit' | translate }}</button>
+                <button class="cat-delete-btn" (click)="deleteCategory(cat.id)">🗑️ {{ 'COMMON.delete' | translate }}</button>
             </div>
         </div>
     </div>
@@ -59,22 +59,22 @@
     <div class="cat-modal" (click)="$event.stopPropagation()">
 
         <div class="cat-modal-header">
-            <h3>{{ editingCategoryId !== null ? 'Edit Category' : 'Create Category' }}</h3>
+            <h3>{{ editingCategoryId !== null ? ('ADMIN_CATEGORIES.editTitle' | translate) : ('ADMIN_CATEGORIES.createTitle' | translate) }}</h3>
             <button class="cat-modal-close" (click)="closeModal()">✕</button>
         </div>
 
         <!-- Modal Error -->
         <div class="cat-modal-error" *ngIf="modalError">
-            ⚠️ {{ modalError }}
+            ⚠️ {{ modalError | translate }}
         </div>
 
         <div class="cat-form-group">
-            <label for="catName">Category Name <span class="cat-required">*</span></label>
+            <label for="catName">{{ 'ADMIN_CATEGORIES.name' | translate }} <span class="cat-required">*</span></label>
             <input
                 id="catName"
                 type="text"
                 class="cat-input"
-                placeholder="e.g. Electronics, Fashion"
+                [placeholder]="'ADMIN_CATEGORIES.namePlaceholder' | translate"
                 [(ngModel)]="formName"
                 [disabled]="isSaving"
                 (keyup.enter)="saveCategory()"
@@ -82,12 +82,12 @@
         </div>
 
         <div class="cat-form-group">
-            <label for="catParent">Parent Category ID <span class="cat-optional">(optional)</span></label>
+            <label for="catParent">{{ 'ADMIN_CATEGORIES.parentId' | translate }} <span class="cat-optional">{{ 'ADMIN_CATEGORIES.optional' | translate }}</span></label>
             <input
                 id="catParent"
                 type="number"
                 class="cat-input"
-                placeholder="Leave empty for root category"
+                [placeholder]="'ADMIN_CATEGORIES.parentPlaceholder' | translate"
                 [(ngModel)]="formParentId"
                 [disabled]="isSaving"
                 min="1"
@@ -96,11 +96,11 @@
 
         <div class="cat-modal-footer">
             <button class="cat-cancel-btn" (click)="closeModal()" [disabled]="isSaving">
-                Cancel
+                {{ 'COMMON.cancel' | translate }}
             </button>
             <button class="cat-save-btn" (click)="saveCategory()" [disabled]="isSaving || !formName.trim()">
-                <span *ngIf="!isSaving">{{ editingCategoryId !== null ? '✅ Update' : '✅ Create' }}</span>
-                <span *ngIf="isSaving">Saving...</span>
+                <span *ngIf="!isSaving">✅ {{ (editingCategoryId !== null ? 'COMMON.save' : 'COMMON.add') | translate }}</span>
+                <span *ngIf="isSaving">{{ 'COMMON.saving' | translate }}</span>
             </button>
         </div>
 

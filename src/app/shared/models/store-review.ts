@@ -2,7 +2,6 @@ import { BaseDto } from './base-dto';
 
 export interface DtoStoreReview extends BaseDto {
   storeId: number;
-  userId: number;
   /** Masked by the backend, e.g. "F*** D***". */
   reviewerName: string;
   deliveryRating: number;

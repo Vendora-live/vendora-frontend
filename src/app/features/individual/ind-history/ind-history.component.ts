@@ -41,7 +41,7 @@ export class IndHistoryComponent implements OnInit {
     this.isLoading = true;
     this.orderService.getMyOrders({ pageNumber: 0, pageSize: 1000 }).pipe(
       catchError(() => {
-        this.toastService.showError('Failed to load order history.');
+        this.toastService.showError('HISTORY.loadError');
         this.isLoading = false;
         return of(null);
       })
@@ -120,7 +120,7 @@ export class IndHistoryComponent implements OnInit {
 
   exportToCSV(): void {
     if (this.filteredOrders.length === 0) {
-        this.toastService.showError('No records to export.');
+        this.toastService.showError('HISTORY.nothingToExport');
         return;
     }
 
@@ -139,6 +139,6 @@ export class IndHistoryComponent implements OnInit {
     link.click();
     document.body.removeChild(link);
     
-    this.toastService.showSuccess('Exported history to CSV successfully.');
+    this.toastService.showSuccess('HISTORY.exported');
   }
 }

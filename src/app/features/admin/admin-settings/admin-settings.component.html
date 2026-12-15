@@ -1,8 +1,8 @@
 <div class="settings-container">
   <div class="page-header">
     <div class="header-content">
-      <h2>System Settings</h2>
-      <p class="header-sub">Configure platform-wide preferences and integrations.</p>
+      <h2>{{ 'ADMIN_SETTINGS.title' | translate }}</h2>
+      <p class="header-sub">{{ 'ADMIN_SETTINGS.subtitle' | translate }}</p>
     </div>
   </div>
 
@@ -11,22 +11,22 @@
     <div class="settings-card">
       <div class="card-header">
         <i class="icon">⚙️</i>
-        <h3>General Preferences</h3>
+        <h3>{{ 'ADMIN_SETTINGS.general' | translate }}</h3>
       </div>
       <div class="card-body">
         <div class="form-group">
-          <label>Platform Name</label>
-          <input type="text" [(ngModel)]="settings.platformName" placeholder="Enter platform name" />
+          <label>{{ 'ADMIN_SETTINGS.platformName' | translate }}</label>
+          <input type="text" [(ngModel)]="settings.platformName" [placeholder]="'ADMIN_SETTINGS.platformPlaceholder' | translate" />
         </div>
         <div class="form-group">
-          <label>Admin Contact Email</label>
+          <label>{{ 'ADMIN_SETTINGS.contactEmail' | translate }}</label>
           <input type="email" [(ngModel)]="settings.contactEmail" placeholder="admin@example.com" />
         </div>
         <div class="form-group">
-          <label>Primary Currency</label>
+          <label>{{ 'ADMIN_SETTINGS.currency' | translate }}</label>
           <select [(ngModel)]="settings.currency">
-            <option value="TRY">Turkish Lira (₺)</option>
-            <option value="USD">US Dollar ($)</option>
+            <option value="TRY">{{ 'ADMIN_SETTINGS.try' | translate }}</option>
+            <option value="USD">{{ 'ADMIN_SETTINGS.usd' | translate }}</option>
             <option value="EUR">Euro (€)</option>
           </select>
         </div>
@@ -37,19 +37,19 @@
     <div class="settings-card">
       <div class="card-header">
         <i class="icon">🎨</i>
-        <h3>Appearance</h3>
+        <h3>{{ 'ADMIN_SETTINGS.appearance' | translate }}</h3>
       </div>
       <div class="card-body">
         <div class="form-group">
-          <label>Default Theme</label>
+          <label>{{ 'ADMIN_SETTINGS.theme' | translate }}</label>
           <div class="radio-group">
             <label class="radio-label">
               <input type="radio" name="theme" value="light" [(ngModel)]="settings.defaultTheme">
-              <span class="radio-custom"></span> Light Mode
+              <span class="radio-custom"></span> {{ 'ADMIN_SETTINGS.light' | translate }}
             </label>
             <label class="radio-label">
               <input type="radio" name="theme" value="dark" [(ngModel)]="settings.defaultTheme">
-              <span class="radio-custom"></span> Dark Mode
+              <span class="radio-custom"></span> {{ 'ADMIN_SETTINGS.dark' | translate }}
             </label>
           </div>
         </div>
@@ -60,7 +60,7 @@
     <div class="settings-card">
       <div class="card-header">
         <i class="icon">🛡️</i>
-        <h3>System Status</h3>
+        <h3>{{ 'ADMIN_SETTINGS.systemStatus' | translate }}</h3>
       </div>
       <div class="card-body">
         <div class="toggle-group">
@@ -69,8 +69,8 @@
             <span class="slider"></span>
           </label>
           <div class="toggle-info">
-            <strong>System Notifications</strong>
-            <p>Send email alerts for critical system events.</p>
+            <strong>{{ 'ADMIN_SETTINGS.notifications' | translate }}</strong>
+            <p>{{ 'ADMIN_SETTINGS.notificationsDesc' | translate }}</p>
           </div>
         </div>
         <div class="toggle-group">
@@ -79,8 +79,8 @@
             <span class="slider warning"></span>
           </label>
           <div class="toggle-info">
-            <strong>Maintenance Mode</strong>
-            <p>Temporarily disable access for non-admin users.</p>
+            <strong>{{ 'ADMIN_SETTINGS.maintenance' | translate }}</strong>
+            <p>{{ 'ADMIN_SETTINGS.maintenanceDesc' | translate }}</p>
           </div>
         </div>
       </div>
@@ -89,8 +89,8 @@
 
   <div class="actions-bar">
     <button class="btn-save" (click)="saveSettings()" [disabled]="isSaving">
-      <span *ngIf="!isSaving"><i class="icon">💾</i> Save Changes</span>
-      <span *ngIf="isSaving"><i class="spinner-inline"></i> Saving...</span>
+      <span *ngIf="!isSaving"><i class="icon">💾</i> {{ 'ADMIN_SETTINGS.saveChanges' | translate }}</span>
+      <span *ngIf="isSaving"><i class="spinner-inline"></i> {{ 'COMMON.saving' | translate }}</span>
     </button>
   </div>
 </div>

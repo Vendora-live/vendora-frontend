@@ -7,7 +7,7 @@
   <aside class="sidebar" [class.open]="sidebarOpen()">
 
     <!-- Close btn (mobile) -->
-    <button class="sidebar-close-btn" (click)="closeSidebar()" aria-label="Close menu">✕</button>
+    <button class="sidebar-close-btn" (click)="closeSidebar()" [attr.aria-label]="'COMMON.closeMenu' | translate">✕</button>
 
     <div class="sidebar-header">
       <div class="brand-icon">⬡</div>
@@ -69,13 +69,13 @@
 
     <header class="top-header">
       <!-- Hamburger -->
-      <button class="hamburger-btn" (click)="toggleSidebar()" aria-label="Toggle menu">
+      <button class="hamburger-btn" (click)="toggleSidebar()" [attr.aria-label]="'COMMON.toggleMenu' | translate">
         <img src="favicon.png" alt="Vendora" class="hamburger-logo">
       </button>
 
       <div class="header-title">
         <span class="header-accent-bar"></span>
-        <h3>{{ 'ADMIN.welcome' | translate: {name: admin_email_parsed} }}</h3>
+        <h3>{{ 'ADMIN.welcome' | translate: {name: profiles.displayName() || admin_email_parsed} }}</h3>
       </div>
 
       <div class="header-actions">

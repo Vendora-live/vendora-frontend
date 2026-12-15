@@ -20,7 +20,7 @@
 
     <!-- Error State -->
     <div *ngIf="errorMessage" class="error-message">
-        <i class="icon">⚠️</i> {{ errorMessage }}
+        <i class="icon">⚠️</i> {{ errorMessage | translate }}
     </div>
 
     <!-- Empty State -->
@@ -35,7 +35,7 @@
             <div class="store-header">
                 <div class="store-avatar">🏢</div>
                 <span class="status-badge" [ngClass]="store.status === 'ACTIVE' ? 'active' : 'inactive'">
-                    {{ store.status }}
+                    {{ ('STATUS.' + (store.status || 'UNKNOWN')) | translate }}
                 </span>
             </div>
 

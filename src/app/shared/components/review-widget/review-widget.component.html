@@ -2,7 +2,7 @@
 
   <!-- Write Review Form -->
   <div class="write-review-card" *ngIf="allowWrite && !hasSubmitted">
-    <h3>Write a Review</h3>
+    <h3>{{ 'REVIEW_WIDGET.write' | translate }}</h3>
     
     <div class="rating-selector">
       <span class="star" 
@@ -15,33 +15,33 @@
 
     <textarea 
       [(ngModel)]="newReview.commentText" 
-      placeholder="What did you think about this product?"
+      [placeholder]="'REVIEW_WIDGET.placeholder' | translate"
       rows="4"
     ></textarea>
 
     <button class="submit-btn" 
             (click)="submitReview()" 
             [disabled]="isSubmitting">
-      {{ isSubmitting ? 'Submitting...' : 'Submit Review' }}
+      {{ isSubmitting ? ('REVIEW_WIDGET.submitting' | translate) : ('REVIEW_WIDGET.submit' | translate) }}
     </button>
   </div>
 
   <!-- Review List -->
   <div class="reviews-list">
-    <h3 *ngIf="!allowWrite">Customer Reviews</h3>
+    <h3 *ngIf="!allowWrite">{{ 'REVIEW_WIDGET.title' | translate }}</h3>
     
     <div class="loader" *ngIf="isLoading">
       <div class="spinner"></div>
     </div>
 
     <div class="empty-state" *ngIf="!isLoading && reviews.length === 0">
-      <p>No reviews yet. Be the first to review this product!</p>
+      <p>{{ 'REVIEW_WIDGET.empty' | translate }}</p>
     </div>
 
     <div class="review-card" *ngFor="let review of reviews">
       <div class="review-author">
         <span class="reviewer-name">{{ review.reviewerName }}</span>
-        <span class="verified-badge"><span class="verified-icon" aria-hidden="true">✓</span>Verified Purchase</span>
+        <span class="verified-badge"><span class="verified-icon" aria-hidden="true">✓</span>{{ 'REVIEW_WIDGET.verified' | translate }}</span>
       </div>
       <div class="review-header">
         <div class="stars">
@@ -53,7 +53,7 @@
       <div class="review-meta">
         <span class="date">{{ review.createdAt | date:'mediumDate' }}</span>
         <span class="sentiment" *ngIf="review.sentiment" [ngClass]="review.sentiment.toLowerCase()">
-          {{ review.sentiment }}
+          {{ ('SENTIMENT.' + review.sentiment) | translate }}
         </span>
       </div>
     </div>

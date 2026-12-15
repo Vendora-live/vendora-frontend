@@ -22,7 +22,7 @@
             <button class="qty-btn" (click)="updateQuantity(item.id, item.quantity + 1)">+</button>
           </div>
           <p class="total-line-price">{{ item.totalLinePrice | currency:'TRY':'₺' }}</p>
-          <button class="remove-btn" (click)="removeItem(item.id)" title="Remove item">
+          <button class="remove-btn" (click)="removeItem(item.id)" [title]="'CART.removeItem' | translate">
             <span class="icon">🗑️</span>
           </button>
         </div>

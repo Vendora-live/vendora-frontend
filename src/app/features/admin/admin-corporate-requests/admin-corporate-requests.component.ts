@@ -8,11 +8,12 @@ import {
 } from '../../../shared/models/corporate-application';
 import { CorporateApplicationService } from '../../../core/services/corporate-application.service';
 import { extractErrorMessage } from '../../../core/utils/error.util';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-admin-corporate-requests',
     standalone: true,
-    imports: [CommonModule, FormsModule],
+    imports: [TranslateModule, CommonModule, FormsModule],
     templateUrl: './admin-corporate-requests.component.html',
     styleUrl: './admin-corporate-requests.component.css'
 })
@@ -60,7 +61,7 @@ export class AdminCorporateRequestsComponent implements OnInit {
                 this.isLoading = false;
             },
             error: (err) => {
-                this.errorMessage = extractErrorMessage(err, 'Failed to load requests.');
+                this.errorMessage = extractErrorMessage(err, 'ADMIN_REQUESTS.loadError');
                 this.isLoading = false;
             }
         });
@@ -81,7 +82,7 @@ export class AdminCorporateRequestsComponent implements OnInit {
                 this.isSearching = false;
             },
             error: (err) => {
-                this.errorMessage = extractErrorMessage(err, 'No request found for this email.');
+                this.errorMessage = extractErrorMessage(err, 'ADMIN_REQUESTS.notFound');
                 this.requests = [];
                 this.isSearching = false;
             }
@@ -128,13 +129,13 @@ export class AdminCorporateRequestsComponent implements OnInit {
                         this.requests.splice(index, 1);
                     }
                 }
-                this.successMessage = `Request #${updated.id} has been ${updated.status.toLowerCase()} successfully.`;
+                this.successMessage = 'ADMIN_REQUESTS.reviewed';
                 this.isReviewing = false;
                 this.closeReviewModal();
                 setTimeout(() => this.successMessage = '', 4000);
             },
             error: (err) => {
-                this.reviewError = extractErrorMessage(err, 'Failed to submit review. Please try again.');
+                this.reviewError = extractErrorMessage(err, 'ADMIN_REQUESTS.reviewError');
                 this.isReviewing = false;
             }
         });

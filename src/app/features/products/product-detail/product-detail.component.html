@@ -72,7 +72,7 @@
                 <button *ngIf="isIndividual || !isAuthenticated" class="wishlist-detail-btn"
                     [class.in-wishlist]="product.id && wishlistService.isInWishlist(product.id)"
                     (click)="toggleWishlist()"
-                    title="Wishlist">
+                    [title]="'PRODUCTS.wishlist' | translate">
                     {{ product.id && wishlistService.isInWishlist(product.id) ? '❤️' : '🤍' }}
                 </button>
             </div>

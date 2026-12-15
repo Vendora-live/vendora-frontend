@@ -1,17 +1,19 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { StoreService } from '../../../core/services/store.service';
 import { Store } from '../../../shared/models/store';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-admin-stores',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [TranslateModule, CommonModule, RouterModule],
   templateUrl: './admin-stores.component.html',
   styleUrl: './admin-stores.component.css'
 })
 export class AdminStoresComponent implements OnInit {
+  private translate = inject(TranslateService);
 
   stores: Store[] = [];
   isLoading = true;
@@ -38,7 +40,7 @@ export class AdminStoresComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error loading stores', err);
-        this.errorMessage = 'Failed to load platform stores.';
+        this.errorMessage = 'ADMIN_STORES.loadError';
         this.isLoading = false;
       }
     });
@@ -48,14 +50,14 @@ export class AdminStoresComponent implements OnInit {
   nextPage(): void { if (this.pageNumber < this.totalPages - 1) { this.pageNumber++; this.loadStores(); } }
 
   deleteStore(id: number): void {
-    if (confirm('Are you sure you want to completely delete this store? This will also remove associated products.')) {
+    if (confirm(this.translate.instant('ADMIN_STORES.deleteConfirm'))) {
       this.storeService.deleteStore(id).subscribe({
         next: () => {
           this.stores = this.stores.filter(s => s.id !== id);
         },
         error: (err) => {
           console.error('Error deleting store', err);
-          alert('Failed to delete the store.');
+          alert(this.translate.instant('ADMIN_STORES.deleteError'));
         }
       });
     }

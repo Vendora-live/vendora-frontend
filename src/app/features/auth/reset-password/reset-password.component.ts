@@ -34,7 +34,7 @@ export class ResetPasswordComponent implements OnInit {
     this.route.queryParams.subscribe(params => {
       this.token = params['token'] || '';
       if (!this.token) {
-        this.errorMessage = 'Invalid or missing reset token.';
+        this.errorMessage = 'AUTH_MSG.resetInvalid';
       }
     });
   }
@@ -44,7 +44,7 @@ export class ResetPasswordComponent implements OnInit {
     this.errorMessage = '';
 
     if (!this.token) {
-      this.errorMessage = 'Missing token. Cannot reset password.';
+      this.errorMessage = 'AUTH_MSG.resetInvalid';
       return;
     }
 
@@ -52,7 +52,7 @@ export class ResetPasswordComponent implements OnInit {
       const { newPassword, confirmPassword } = this.resetPasswordForm.value;
 
       if (newPassword !== confirmPassword) {
-        this.errorMessage = 'Passwords do not match.';
+        this.errorMessage = 'AUTH.register.passwordMismatch';
         return;
       }
 
@@ -60,12 +60,12 @@ export class ResetPasswordComponent implements OnInit {
 
       this.authService.resetPassword(this.token, newPassword!).subscribe({
         next: (msg) => {
-          this.message = msg || 'Password reset successfully.';
+          this.message = 'AUTH_MSG.resetDone';
           this.resetPasswordForm.reset();
           this.isLoading = false;
         },
         error: (err) => {
-          this.errorMessage = extractErrorMessage(err, 'An error occurred while resetting password.');
+          this.errorMessage = extractErrorMessage(err, 'AUTH_MSG.resetError');
           this.resetPasswordForm.reset();
           this.isLoading = false;
         }

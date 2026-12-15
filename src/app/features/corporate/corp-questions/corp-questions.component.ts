@@ -6,11 +6,12 @@ import { StoreService } from '../../../core/services/store.service';
 import { QuestionService } from '../../../core/services/question.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { DtoProductQuestion } from '../../../shared/models/question';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-corp-questions',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslateModule, CommonModule, FormsModule],
   templateUrl: './corp-questions.component.html',
   styleUrl: './corp-questions.component.css'
 })
@@ -52,7 +53,7 @@ export class CorpQuestionsComponent implements OnInit {
       : this.questionService.getStoreQuestions(this.selectedStoreId, req);
 
     obs.pipe(catchError(() => {
-      this.toastService.showError('Failed to load questions.');
+      this.toastService.showError('CORP_QUESTIONS.loadError');
       this.isLoading = false;
       return of(null);
     })).subscribe(res => {
@@ -85,11 +86,11 @@ export class CorpQuestionsComponent implements OnInit {
         }
         delete this.answerTexts[questionId];
         this.submittingId = null;
-        this.toastService.showSuccess('Answer submitted successfully.');
+        this.toastService.showSuccess('CORP_QUESTIONS.submitted');
       },
       error: () => {
         this.submittingId = null;
-        this.toastService.showError('Failed to submit answer.');
+        this.toastService.showError('CORP_QUESTIONS.submitError');
       }
     });
   }

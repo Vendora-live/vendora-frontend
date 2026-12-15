@@ -15,13 +15,12 @@ export class LanguageService {
     constructor() {
         this.translateService.addLangs(['tr', 'en']);
         this.translateService.setDefaultLang('tr');
-        this.translateService.use(this.currentLang());
+        this.apply(this.currentLang());
     }
 
     setLanguage(lang: 'tr' | 'en') {
         localStorage.setItem(this.STORAGE_KEY, lang);
-        this.currentLang.set(lang);
-        this.translateService.use(lang);
+        this.apply(lang);
         if (this.isAuthenticated()) {
             this.prefsService.update({ language: lang }).subscribe({ error: () => {} });
         }
@@ -31,7 +30,12 @@ export class LanguageService {
         if (!meta.language) return;
         const lang = meta.language as 'tr' | 'en';
         localStorage.setItem(this.STORAGE_KEY, lang);
+        this.apply(lang);
+    }
+
+    private apply(lang: string) {
         this.currentLang.set(lang);
+        document.documentElement.lang = lang;
         this.translateService.use(lang);
     }
 

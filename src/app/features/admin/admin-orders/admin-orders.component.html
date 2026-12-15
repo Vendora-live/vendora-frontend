@@ -1,26 +1,26 @@
 <div class="admin-panel-container">
   <div class="panel-header">
     <div class="header-content">
-      <h2>Global Orders</h2>
-      <p>View and monitor all orders across the entire platform.</p>
+      <h2>{{ 'ADMIN_ORDERS.title' | translate }}</h2>
+      <p>{{ 'ADMIN_ORDERS.subtitle' | translate }}</p>
     </div>
   </div>
 
   <div class="loader" *ngIf="isLoading">
     <div class="spinner"></div>
-    <p>Loading all system orders...</p>
+    <p>{{ 'ADMIN_ORDERS.loading' | translate }}</p>
   </div>
 
   <div class="table-container" *ngIf="!isLoading && orders.length > 0">
     <table class="admin-table">
       <thead>
         <tr>
-          <th>Order ID</th>
-          <th>Date</th>
-          <th>Total Value</th>
-          <th>Status</th>
-          <th>Sub Orders</th>
-          <th>Actions</th>
+          <th>{{ 'ADMIN_ORDERS.orderId' | translate }}</th>
+          <th>{{ 'ADMIN_ORDERS.date' | translate }}</th>
+          <th>{{ 'ADMIN_ORDERS.totalValue' | translate }}</th>
+          <th>{{ 'ADMIN_ORDERS.status' | translate }}</th>
+          <th>{{ 'ADMIN_ORDERS.subOrders' | translate }}</th>
+          <th>{{ 'ADMIN_ORDERS.actions' | translate }}</th>
         </tr>
       </thead>
       <tbody>
@@ -31,12 +31,12 @@
             <td class="price-cell">{{ order.grandTotal | currency:'TRY':'₺' }}</td>
             <td>
               <span class="status-badge" [ngClass]="getStatusClass(order.status)">
-                {{ getStatusIcon(order.status) }} {{ order.status }}
+                {{ getStatusIcon(order.status) }} {{ ('STATUS.' + order.status) | translate }}
               </span>
             </td>
-            <td>{{ order.subOrders.length || 0 }} Stores</td>
+            <td>{{ order.subOrders.length || 0 }} {{ 'ADMIN_ORDERS.stores' | translate }}</td>
             <td>
-              <button class="icon-btn" title="View Details">
+              <button class="icon-btn" [title]="'ADMIN_ORDERS.viewDetails' | translate">
                 <span *ngIf="expandedOrderId !== order.id">▼</span>
                 <span *ngIf="expandedOrderId === order.id">▲</span>
               </button>
@@ -49,7 +49,7 @@
               <div class="details-content">
                 
                 <div class="details-section" *ngIf="order.items && order.items.length > 0">
-                  <h4>Global Order Items</h4>
+                  <h4>{{ 'ADMIN_ORDERS.orderItems' | translate }}</h4>
                   <div class="items-list">
                     <div class="item-pill" *ngFor="let item of order.items">
                       <span class="item-qty">{{ item.quantity }}x</span>
@@ -60,15 +60,15 @@
                 </div>
 
                 <div class="details-section" *ngIf="order.subOrders && order.subOrders.length > 0">
-                  <h4>Fulfillment by Stores</h4>
+                  <h4>{{ 'ADMIN_ORDERS.fulfillment' | translate }}</h4>
                   <table class="sub-table">
                     <thead>
                       <tr>
-                        <th>Store Name</th>
-                        <th>Sub-Order ID</th>
-                        <th>Items</th>
-                        <th>Status</th>
-                        <th>Shipment & Actions</th>
+                        <th>{{ 'ADMIN_ORDERS.storeName' | translate }}</th>
+                        <th>{{ 'ADMIN_ORDERS.subOrderId' | translate }}</th>
+                        <th>{{ 'ADMIN_ORDERS.items' | translate }}</th>
+                        <th>{{ 'ADMIN_ORDERS.status' | translate }}</th>
+                        <th>{{ 'ADMIN_ORDERS.shipmentActions' | translate }}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -81,30 +81,30 @@
                           </span>
                         </td>
                         <td>
-                          <span class="status-badge narrow" [ngClass]="getStatusClass(sub.status)">{{ sub.status }}</span>
+                          <span class="status-badge narrow" [ngClass]="getStatusClass(sub.status)">{{ ('STATUS.' + sub.status) | translate }}</span>
                         </td>
                         <td>
                           <!-- Shipment Actions for Sub Order -->
                           <div class="shipment-cell" *ngIf="shipmentsMap[sub.id!] as shipment; else noShipment">
                             <div class="s-info-mini">
-                              <strong>Trk:</strong> <span class="mono">{{ shipment.trackingNumber }}</span>
-                              <span class="status-badge narrow" [ngClass]="getStatusClass(shipment.status)">{{ shipment.status }}</span>
+                              <strong>{{ 'ADMIN_ORDERS.tracking' | translate }}</strong> <span class="mono">{{ shipment.trackingNumber }}</span>
+                              <span class="status-badge narrow" [ngClass]="getStatusClass(shipment.status)">{{ ('STATUS.' + shipment.status) | translate }}</span>
                             </div>
                             
                             <div class="admin-actions-mini" *ngIf="shipment.status !== ShipmentStatus.DELIVERED && shipment.status !== ShipmentStatus.CANCELLED && shipment.status !== ShipmentStatus.RETURNED">
-                              <button class="btn-mini btn-warning" title="Out for Delivery" (click)="updateShipmentStatus(order.id!, shipment.id!, ShipmentStatus.OUT_FOR_DELIVERY)" [disabled]="isUpdatingShipment">
-                                🚚 Out for Delivery
+                              <button class="btn-mini btn-warning" [title]="'STATUS.OUT_FOR_DELIVERY' | translate" (click)="updateShipmentStatus(order.id!, shipment.id!, ShipmentStatus.OUT_FOR_DELIVERY)" [disabled]="isUpdatingShipment">
+                                🚚 {{ 'STATUS.OUT_FOR_DELIVERY' | translate }}
                               </button>
-                              <button class="btn-mini btn-success" title="Delivered" (click)="updateShipmentStatus(order.id!, shipment.id!, ShipmentStatus.DELIVERED)" [disabled]="isUpdatingShipment">
-                                ✅ Delivered
+                              <button class="btn-mini btn-success" [title]="'STATUS.DELIVERED' | translate" (click)="updateShipmentStatus(order.id!, shipment.id!, ShipmentStatus.DELIVERED)" [disabled]="isUpdatingShipment">
+                                ✅ {{ 'STATUS.DELIVERED' | translate }}
                               </button>
-                              <button class="btn-mini btn-danger" title="Cancel" (click)="cancelShipment(order.id!, shipment.id!)" [disabled]="isUpdatingShipment">
-                                ❌ Cancel
+                              <button class="btn-mini btn-danger" [title]="'COMMON.cancel' | translate" (click)="cancelShipment(order.id!, shipment.id!)" [disabled]="isUpdatingShipment">
+                                ❌ {{ 'COMMON.cancel' | translate }}
                               </button>
                             </div>
                           </div>
                           <ng-template #noShipment>
-                            <span class="text-muted" style="font-size: 0.8rem;">No shipment initialized yet.</span>
+                            <span class="text-muted" style="font-size: 0.8rem;">{{ 'ADMIN_ORDERS.noShipment' | translate }}</span>
                           </ng-template>
                         </td>
                       </tr>
@@ -121,20 +121,20 @@
 
     <!-- Pagination -->
     <div class="pagination-controls" *ngIf="totalPages >= 0">
-        <button class="btn-page" (click)="prevPage()" [disabled]="pageNumber === 0">← Previous</button>
-        <span class="page-info">Page {{ pageNumber + 1 }} of {{ totalPages }}</span>
-        <button class="btn-page" (click)="nextPage()" [disabled]="pageNumber >= totalPages - 1">Next →</button>
+        <button class="btn-page" (click)="prevPage()" [disabled]="pageNumber === 0">{{ 'COMMON.prevPage' | translate }}</button>
+        <span class="page-info">{{ 'COMMON.pagination' | translate: { current: pageNumber + 1, total: totalPages } }}</span>
+        <button class="btn-page" (click)="nextPage()" [disabled]="pageNumber >= totalPages - 1">{{ 'COMMON.nextPage' | translate }}</button>
     
         <div class="jump-to-page">
-            <input type="number" #pageInput min="1" [max]="totalPages" placeholder="Go to..." (keyup.enter)="goToPage(pageInput.value)" class="page-input">
-            <button class="btn-page" (click)="goToPage(pageInput.value)">Go</button>
+            <input type="number" #pageInput min="1" [max]="totalPages" [placeholder]="'COMMON.goToPage' | translate" (keyup.enter)="goToPage(pageInput.value)" class="page-input">
+            <button class="btn-page" (click)="goToPage(pageInput.value)">{{ 'COMMON.goTo' | translate }}</button>
         </div>
     </div>
   </div>
 
   <div class="empty-state" *ngIf="!isLoading && orders.length === 0">
     <div class="empty-icon">📊</div>
-    <h3>No Orders Yet</h3>
-    <p>No transactions have occurred on the platform.</p>
+    <h3>{{ 'ADMIN_ORDERS.empty' | translate }}</h3>
+    <p>{{ 'ADMIN_ORDERS.emptyDesc' | translate }}</p>
   </div>
 </div>

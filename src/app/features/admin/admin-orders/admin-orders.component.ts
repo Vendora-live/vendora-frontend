@@ -7,10 +7,11 @@ import { DtoOrder, OrderStatus } from '../../../shared/models/order';
 import { DtoShipment, ShipmentStatus } from '../../../shared/models/shipment';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-admin-orders',
-  imports: [CommonModule],
+  imports: [TranslateModule, CommonModule],
   templateUrl: './admin-orders.component.html',
   styleUrl: './admin-orders.component.css'
 })
@@ -40,7 +41,7 @@ export class AdminOrdersComponent implements OnInit {
     this.isLoading = true;
     this.orderService.getAllOrders({ pageNumber: this.pageNumber, pageSize: this.pageSize }).pipe(
       catchError(() => {
-        this.toastService.showError('Failed to load global orders.');
+        this.toastService.showError('ADMIN_ORDERS.loadError');
         this.isLoading = false;
         return of(null);
       })
@@ -90,13 +91,13 @@ export class AdminOrdersComponent implements OnInit {
     this.isUpdatingShipment = true;
     this.shipmentService.updateStatus(shipmentId, newStatus).pipe(
       catchError(err => {
-        this.toastService.showError('Failed to update shipment status.');
+        this.toastService.showError('ADMIN_ORDERS.updateError');
         this.isUpdatingShipment = false;
         return of(null);
       })
     ).subscribe(updatedShipment => {
       if (updatedShipment) {
-        this.toastService.showSuccess('Shipment updated to ' + newStatus);
+        this.toastService.showSuccess('ADMIN_ORDERS.updated');
         this.shipmentsMap[orderId] = updatedShipment;
         
         // Also reload orders if the order status might have cascaded
@@ -112,13 +113,13 @@ export class AdminOrdersComponent implements OnInit {
     this.isUpdatingShipment = true;
     this.shipmentService.cancel(shipmentId).pipe(
       catchError(err => {
-        this.toastService.showError('Failed to cancel shipment.');
+        this.toastService.showError('ADMIN_ORDERS.cancelError');
         this.isUpdatingShipment = false;
         return of(null);
       })
     ).subscribe(updatedShipment => {
       if (updatedShipment) {
-        this.toastService.showSuccess('Shipment cancelled successfully.');
+        this.toastService.showSuccess('ADMIN_ORDERS.cancelled');
         this.shipmentsMap[orderId] = updatedShipment;
         this.loadAllOrders();
       }

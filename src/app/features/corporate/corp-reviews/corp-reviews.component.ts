@@ -8,11 +8,13 @@ import { DtoReview } from '../../../shared/models/review';
 import { Store } from '../../../shared/models/store';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { TranslateModule } from '@ngx-translate/core';
+import { extractErrorMessage } from '../../../core/utils/error.util';
 
 @Component({
   selector: 'app-corp-reviews',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslateModule, CommonModule, FormsModule],
   templateUrl: './corp-reviews.component.html',
   styleUrl: './corp-reviews.component.css'
 })
@@ -47,7 +49,7 @@ export class CorpReviewsComponent implements OnInit {
     this.isLoading = true;
     this.reviewService.getCorporateReviews(this.selectedStoreId, { pageNumber: this.pageNumber, pageSize: this.pageSize }).pipe(
       catchError(err => {
-        this.toastService.showError('Failed to load store reviews. ' + (err.error?.exception?.message || ''));
+        this.toastService.showError(extractErrorMessage(err, 'CORP_REVIEWS.loadError'));
         this.isLoading = false;
         return of(null);
       })

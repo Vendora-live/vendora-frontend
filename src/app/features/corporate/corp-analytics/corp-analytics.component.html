@@ -1,25 +1,25 @@
 <div class="analytics-container">
   <div class="page-header">
     <div class="header-content">
-      <h2>Store Analytics</h2>
-      <p class="header-sub">Revenue, sales, and product performance insights.</p>
+      <h2>{{ 'CORP_ANALYTICS.title' | translate }}</h2>
+      <p class="header-sub">{{ 'CORP_ANALYTICS.subtitle' | translate }}</p>
     </div>
   </div>
 
   <!-- Date Filter Bar -->
   <div class="filters-bar" *ngIf="!isLoading">
       <div class="date-filter">
-          <label>Date Range:</label>
+          <label>{{ 'CORP_ANALYTICS.range' | translate }}</label>
           <input type="date" [(ngModel)]="startDate" />
-          <span>to</span>
+          <span>–</span>
           <input type="date" [(ngModel)]="endDate" />
-          <button class="btn-apply" (click)="applyDateFilter()">Apply</button>
+          <button class="btn-apply" (click)="applyDateFilter()">{{ 'CORP_ANALYTICS.apply' | translate }}</button>
       </div>
   </div>
 
   <div class="loader" *ngIf="isLoading">
     <div class="spinner"></div>
-    <p>Loading analytics...</p>
+    <p>{{ 'CORP_ANALYTICS.loading' | translate }}</p>
   </div>
 
   <ng-container *ngIf="!isLoading">
@@ -29,35 +29,35 @@
         <span class="stat-icon">💰</span>
         <div class="stat-info">
           <span class="stat-value">{{ totalRevenue | currency:'TRY':'₺':'1.0-0' }}</span>
-          <span class="stat-label">Total Revenue</span>
+          <span class="stat-label">{{ 'CORP_ANALYTICS.totalRevenue' | translate }}</span>
         </div>
       </div>
       <div class="stat-card">
         <span class="stat-icon">📦</span>
         <div class="stat-info">
           <span class="stat-value">{{ totalOrders }}</span>
-          <span class="stat-label">Orders</span>
+          <span class="stat-label">{{ 'CORP_ANALYTICS.orders' | translate }}</span>
         </div>
       </div>
       <div class="stat-card">
         <span class="stat-icon">📊</span>
         <div class="stat-info">
           <span class="stat-value">{{ avgOrderValue | currency:'TRY':'₺':'1.0-0' }}</span>
-          <span class="stat-label">Avg. Order</span>
+          <span class="stat-label">{{ 'CORP_ANALYTICS.avgOrder' | translate }}</span>
         </div>
       </div>
       <div class="stat-card">
         <span class="stat-icon">🛍️</span>
         <div class="stat-info">
           <span class="stat-value">{{ totalProducts }}</span>
-          <span class="stat-label">Products</span>
+          <span class="stat-label">{{ 'CORP_ANALYTICS.products' | translate }}</span>
         </div>
       </div>
       <div class="stat-card warning" *ngIf="lowStockCount > 0">
         <span class="stat-icon">⚠️</span>
         <div class="stat-info">
           <span class="stat-value">{{ lowStockCount }}</span>
-          <span class="stat-label">Low Stock</span>
+          <span class="stat-label">{{ 'CORP_ANALYTICS.lowStock' | translate }}</span>
         </div>
       </div>
     </div>
@@ -65,7 +65,7 @@
     <!-- Charts -->
     <div class="charts-row" *ngIf="totalOrders > 0">
       <div class="chart-card wide">
-        <h3 class="chart-title">Monthly Revenue Trend</h3>
+        <h3 class="chart-title">{{ 'CORP_ANALYTICS.trend' | translate }}</h3>
         <div class="chart-wrapper">
           <canvas #revenueChart></canvas>
         </div>
@@ -75,16 +75,16 @@
     <!-- Drill-Down Detail Table -->
     <div class="table-card drilldown-card" *ngIf="selectedMonth">
       <div class="drilldown-header">
-          <h3 class="chart-title">Orders for {{ selectedMonth }}</h3>
-          <button class="btn-close" (click)="selectedMonth = null">Close</button>
+          <h3 class="chart-title">{{ 'CORP_ANALYTICS.ordersFor' | translate: { month: selectedMonth } }}</h3>
+          <button class="btn-close" (click)="selectedMonth = null">{{ 'COMMON.close' | translate }}</button>
       </div>
       <table class="data-table">
         <thead>
           <tr>
-            <th>Order ID</th>
-            <th>Date</th>
-            <th>Status</th>
-            <th>Total</th>
+            <th>{{ 'CORP_ANALYTICS.orderId' | translate }}</th>
+            <th>{{ 'CORP_ANALYTICS.date' | translate }}</th>
+            <th>{{ 'CORP_ANALYTICS.status' | translate }}</th>
+            <th>{{ 'CORP_ANALYTICS.total' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -92,12 +92,12 @@
             <td class="order-id">#{{ o.id }}</td>
             <td>{{ o.orderDate | date:'mediumDate' }}</td>
             <td>
-                <span class="status-badge">{{ o.status }}</span>
+                <span class="status-badge">{{ ('STATUS.' + o.status) | translate }}</span>
             </td>
             <td class="amount">{{ o.grandTotal | currency:'TRY':'₺':'1.2-2' }}</td>
           </tr>
           <tr *ngIf="selectedMonthOrders.length === 0">
-              <td colspan="4" style="text-align: center; color: #6b7280;">No completed orders this month.</td>
+              <td colspan="4" style="text-align: center; color: #6b7280;">{{ 'CORP_ANALYTICS.noCompleted' | translate }}</td>
           </tr>
         </tbody>
       </table>
@@ -105,13 +105,13 @@
 
     <div class="charts-row" *ngIf="totalOrders > 0">
       <div class="chart-card">
-        <h3 class="chart-title">Top Selling Products</h3>
+        <h3 class="chart-title">{{ 'CORP_ANALYTICS.topProducts' | translate }}</h3>
         <div class="chart-wrapper">
           <canvas #topProductsChart></canvas>
         </div>
       </div>
       <div class="chart-card">
-        <h3 class="chart-title">Order Status</h3>
+        <h3 class="chart-title">{{ 'CORP_ANALYTICS.orderStatus' | translate }}</h3>
         <div class="chart-wrapper doughnut">
           <canvas #orderStatusChart></canvas>
         </div>
@@ -120,14 +120,14 @@
 
     <!-- Top Products Table -->
     <div class="table-card" *ngIf="topProducts.length > 0">
-      <h3 class="chart-title">Product Performance</h3>
+      <h3 class="chart-title">{{ 'CORP_ANALYTICS.performance' | translate }}</h3>
       <table class="data-table">
         <thead>
           <tr>
             <th>#</th>
-            <th>Product</th>
-            <th>Units Sold</th>
-            <th>Revenue</th>
+            <th>{{ 'CORP_ANALYTICS.product' | translate }}</th>
+            <th>{{ 'CORP_ANALYTICS.unitsSold' | translate }}</th>
+            <th>{{ 'CORP_ANALYTICS.revenue' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -144,21 +144,21 @@
     <!-- Customer Analytics -->
     <div class="charts-row" *ngIf="customerAnalytics && customerAnalytics.segments && customerAnalytics.segments.length > 0">
       <div class="chart-card">
-        <h3 class="chart-title">Customer Segments</h3>
+        <h3 class="chart-title">{{ 'CORP_ANALYTICS.segments' | translate }}</h3>
         <div class="chart-wrapper doughnut">
           <canvas #customerSegmentsChart></canvas>
         </div>
       </div>
       
       <div class="chart-card wide" style="overflow-y: auto; display: flex; flex-direction: column;">
-        <h3 class="chart-title">Top Customers</h3>
+        <h3 class="chart-title">{{ 'CORP_ANALYTICS.topCustomers' | translate }}</h3>
         <table class="data-table" style="margin-top: 0;">
           <thead>
             <tr>
               <th>#</th>
-              <th>Email</th>
-              <th>Orders</th>
-              <th>Total Spend</th>
+              <th>{{ 'CORP_ANALYTICS.email' | translate }}</th>
+              <th>{{ 'CORP_ANALYTICS.orders' | translate }}</th>
+              <th>{{ 'CORP_ANALYTICS.totalSpend' | translate }}</th>
             </tr>
           </thead>
           <tbody>
@@ -169,7 +169,7 @@
               <td class="amount">{{ c.totalSpend | currency:'TRY':'₺':'1.2-2' }}</td>
             </tr>
             <tr *ngIf="!customerAnalytics.topCustomers || customerAnalytics.topCustomers.length === 0">
-              <td colspan="4" style="text-align: center; color: #6b7280; padding: 1rem;">No customers found.</td>
+              <td colspan="4" style="text-align: center; color: #6b7280; padding: 1rem;">{{ 'CORP_ANALYTICS.noCustomers' | translate }}</td>
             </tr>
           </tbody>
         </table>
@@ -178,8 +178,8 @@
 
     <div class="empty-state" *ngIf="totalOrders === 0">
       <div class="empty-icon">📈</div>
-      <h3>No Data Yet</h3>
-      <p>Once you receive orders, your analytics will appear here.</p>
+      <h3>{{ 'CORP_ANALYTICS.noData' | translate }}</h3>
+      <p>{{ 'CORP_ANALYTICS.noDataDesc' | translate }}</p>
     </div>
   </ng-container>
 </div>

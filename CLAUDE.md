@@ -4,7 +4,7 @@ Angular 19 standalone components (no NgModules), `@ngx-translate/core` (EN/TR), 
 Workspace rules: `../CLAUDE.md`. Roadmap: `../PLAN.md`. This is the reference implementation the mobile app mirrors.
 
 ## Commands
-- Dev server: `npm start` · Build: `npm run build` · Tests: `npm run test:ci` (headless Chrome, coverage)
+- Dev server: `npm start` (on 127.0.0.1, not `::1`, so `adb reverse` works) · Build: `npm run build` · Tests: `npm run test:ci` (headless Chrome, coverage)
 
 ## Layout (`src/app`)
 ```
@@ -19,7 +19,8 @@ features/       auth/ · individual/ (ind-*) · corporate/ (corp-*) · admin/ ·
 `/individual/**` (INDIVIDUAL), `/corporate/**` (CORPORATE), `/admin/**` (ADMIN), public `/track/:trackingNumber`. All `loadComponent`. Guards: `authGuard` (token), `roleGuard` (`data.roles`), both `CanActivateFn`.
 
 ## Conventions
-- i18n: `public/assets/i18n/en.json` + `tr.json`, always add both. Template `{{ 'KEY.sub' | translate }}`, TS `TranslateService.instant()`.
+- i18n: `public/assets/i18n/en.json` + `tr.json`, always add both. Template `{{ 'KEY.sub' | translate }}`, TS `TranslateService.instant()`. No hard-coded UI text. `ToastService` takes a key (+ params); store a key in `errorMessage` and pipe it in the template. Enums: `STATUS.*`, `ROLE.*`, `SENTIMENT.*`.
+- Backend errors: `ErrorTranslationInterceptor` swaps `exception.message` for `ERRORS.<errorKey>`; use `extractErrorMessage(err, 'FALLBACK.key')`. New `MessageType` → add `ERRORS.<NAME>` in both files.
 - Paginated page: service takes `RestPageableRequest`, returns `Observable<RestPageableEntity<T>>`; component holds `pageNumber/pageSize/totalPages`, `loadData()` from `ngOnInit`/`prevPage()`/`nextPage()`; `catchError(() => of(null))`; feedback via `ToastService`.
 - CSS vars: `--text-primary`, `--text-secondary`, `--card-bg`, `--border-color`, `--ind-accent` (green), `--corp-accent` (indigo), `--danger`. Badges: `status-pending|approved|shipped|delivered|cancelled`.
 - Stripe: backend returns `sessionUrl`, frontend redirects.
