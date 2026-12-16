@@ -29,6 +29,7 @@ export class CorpProductsComponent implements OnInit {
   productForm: FormGroup;
   showProductModal = false;
   editingProductId: number | null = null;
+  private loadedStockQuantity: number | null = null;
 
   // Image upload state
   existingImages: ProductImage[] = [];
@@ -121,6 +122,7 @@ export class CorpProductsComponent implements OnInit {
 
     if (product) {
       this.editingProductId = product.id;
+      this.loadedStockQuantity = product.stockQuantity;
       this.existingImages = [...(product.images || [])];
       const category = this.categories.find(c => c.name === product.categoryName);
       this.productForm.patchValue({
@@ -134,6 +136,7 @@ export class CorpProductsComponent implements OnInit {
       });
     } else {
       this.editingProductId = null;
+      this.loadedStockQuantity = null;
       this.existingImages = [];
       this.productForm.reset({ storeId: this.selectedStoreId, unitPrice: 0, stockQuantity: 0 });
     }
@@ -207,12 +210,14 @@ export class CorpProductsComponent implements OnInit {
       description: formValue.description,
       sku: formValue.sku,
       unitPrice: formValue.unitPrice,
-      stockQuantity: formValue.stockQuantity,
       categoryId: formValue.categoryId ? +formValue.categoryId : null,
       storeId: formValue.storeId ? +formValue.storeId : this.selectedStoreId!
     };
 
     if (this.editingProductId) {
+      if (formValue.stockQuantity !== this.loadedStockQuantity) {
+        request.stockQuantity = formValue.stockQuantity;
+      }
       this.productService.updateProduct(this.editingProductId, request).subscribe({
         next: (updated) => {
           if (this.newFiles.length > 0) {
@@ -235,6 +240,7 @@ export class CorpProductsComponent implements OnInit {
         error: (err) => { console.error('Error updating product', err); this.isSaving = false; }
       });
     } else {
+      request.stockQuantity = formValue.stockQuantity;
       this.productService.createProduct(request).subscribe({
         next: (created) => {
           if (this.newFiles.length > 0) {

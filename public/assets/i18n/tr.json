@@ -524,9 +524,7 @@
     "confirmShipment": "Kargoyu Onayla",
     "loadError": "Mağaza siparişleri yüklenemedi.",
     "shipmentError": "Kargo oluşturulamadı.",
-    "shipmentCreated": "Kargo oluşturuldu.",
-    "updateError": "Durum güncellenemedi.",
-    "updated": "Sipariş durumu güncellendi."
+    "shipmentCreated": "Kargo oluşturuldu."
   },
   "MY_WISHLIST": {
     "title": "Favorilerim",

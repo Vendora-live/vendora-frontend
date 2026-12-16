@@ -68,24 +68,6 @@ describe('OrderService', () => {
     });
   });
 
-  describe('updateSubOrderStatus', () => {
-    it('should call PATCH /orders/sub-order/:id/status with correct params', () => {
-      const subOrderId = 5;
-      const storeId = 10;
-      const mockResponse = { payload: { id: 5, status: OrderStatus.SHIPPED }, success: true };
-
-      service.updateSubOrderStatus(subOrderId, OrderStatus.SHIPPED, storeId).subscribe(result => {
-        expect(result.status).toBe(OrderStatus.SHIPPED);
-      });
-
-      const req = httpMock.expectOne(r =>
-        r.url.includes(`/orders/sub-order/${subOrderId}/status`)
-      );
-      expect(req.request.method).toBe('PATCH');
-      req.flush(mockResponse);
-    });
-  });
-
   describe('getById', () => {
     it('should call GET /orders/:id', () => {
       const orderId = 99;

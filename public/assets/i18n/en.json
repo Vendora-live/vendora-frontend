@@ -524,9 +524,7 @@
     "confirmShipment": "Confirm Shipment",
     "loadError": "Failed to load store orders.",
     "shipmentError": "Failed to initialize shipment.",
-    "shipmentCreated": "Shipment initialized successfully.",
-    "updateError": "Failed to update status.",
-    "updated": "Order status updated."
+    "shipmentCreated": "Shipment initialized successfully."
   },
   "MY_WISHLIST": {
     "title": "My Wishlist",
