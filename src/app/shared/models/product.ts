@@ -25,7 +25,7 @@ export interface ProductRequest {
     description: string;
     sku: string;
     unitPrice: number;
-    stockQuantity: number;
+    stockQuantity?: number;
     categoryId: number | null;
     storeId: number;
 }

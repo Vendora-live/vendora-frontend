@@ -119,21 +119,6 @@ export class CorpOrdersComponent implements OnInit {
     });
   }
 
-  updateStatus(order: DtoOrder, newStatus: OrderStatus): void {
-    if (!order.id || !this.selectedStoreId) return;
-    this.orderService.updateSubOrderStatus(order.id, newStatus, this.selectedStoreId).pipe(
-      catchError(err => {
-        this.toastService.showError(extractErrorMessage(err, 'CORP_ORDERS.updateError'));
-        return of(null);
-      })
-    ).subscribe(updated => {
-      if (updated) {
-        this.toastService.showSuccess('CORP_ORDERS.updated');
-        this.loadOrders();
-      }
-    });
-  }
-
   getStatusClass(status: OrderStatus): string {
     switch (status) {
       case OrderStatus.PENDING:   return 'status-pending';

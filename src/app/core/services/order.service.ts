@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { ApiResponse } from '../../shared/models/api-response';
-import { DtoOrder, DtoOrderRequest, OrderStatus } from '../../shared/models/order';
+import { DtoOrder, DtoOrderRequest } from '../../shared/models/order';
 import { environment } from '../../../environments/environment';
 import { RestPageableEntity, RestPageableRequest, buildPageParams } from '../../shared/models/pageable';
 
@@ -33,11 +33,6 @@ export class OrderService {
     const params = buildPageParams(request);
     return this.http.get<ApiResponse<RestPageableEntity<DtoOrder>>>(`${this.apiUrl}/store/${storeId}`, { params })
       .pipe(map(res => res.payload as RestPageableEntity<DtoOrder>));
-  }
-
-  updateSubOrderStatus(subOrderId: number, status: OrderStatus, storeId: number): Observable<DtoOrder> {
-    return this.http.patch<ApiResponse<DtoOrder>>(`${this.apiUrl}/sub-order/${subOrderId}/status?status=${status}&storeId=${storeId}`, {})
-      .pipe(map(res => res.payload as DtoOrder));
   }
 
   getAllOrders(request?: RestPageableRequest): Observable<RestPageableEntity<DtoOrder>> {
