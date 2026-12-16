@@ -236,6 +236,7 @@
     "recentlyViewed": "Son Baktıklarım",
     "loadingMore": "Daha fazla ürün yükleniyor...",
     "added": "🛒 {{name}} sepete eklendi!",
+    "addError": "Ürün sepete eklenemedi. Lütfen tekrar deneyin.",
     "wishlistError": "Favoriler güncellenemedi.",
     "addedQty": "🛒 {{quantity}} adet {{name}} sepete eklendi!",
     "wishlist": "Favoriler"

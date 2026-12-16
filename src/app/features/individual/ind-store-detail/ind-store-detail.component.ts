@@ -7,6 +7,8 @@ import { ProductService } from '../../../core/services/product.service';
 import { StoreService } from '../../../core/services/store.service';
 import { StoreReviewService } from '../../../core/services/store-review.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { CartService } from '../../../core/services/cart.service';
+import { extractErrorMessage } from '../../../core/utils/error.util';
 import { Product } from '../../../shared/models/product';
 import { Store } from '../../../shared/models/store';
 import { DtoStoreReview, DtoStoreReviewRequest, DtoStoreScore } from '../../../shared/models/store-review';
@@ -28,6 +30,7 @@ export class IndStoreDetailComponent implements OnInit {
   private storeService = inject(StoreService);
   private storeReviewService = inject(StoreReviewService);
   private toastService = inject(ToastService);
+  private cartService = inject(CartService);
   private authService = inject(AuthService);
   private translate = inject(TranslateService);
 
@@ -198,7 +201,11 @@ export class IndStoreDetailComponent implements OnInit {
   }
 
   addToCart(product: Product): void {
-    alert(this.translate.instant('PRODUCTS.added', { name: product.name }));
+    if (!product.id) return;
+    this.cartService.addItemToCart({ productId: product.id, quantity: 1 }).subscribe({
+      next: () => this.toastService.showSuccess('PRODUCTS.added', { name: product.name }),
+      error: (err) => this.toastService.showError(extractErrorMessage(err, 'PRODUCTS.addError'))
+    });
   }
 
   getImageUrl(product: Product): string {

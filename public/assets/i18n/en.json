@@ -236,6 +236,7 @@
     "recentlyViewed": "Recently Viewed",
     "loadingMore": "Loading more products...",
     "added": "🛒 {{name}} added to cart!",
+    "addError": "Failed to add the product to your cart. Please try again.",
     "wishlistError": "Failed to update wishlist",
     "addedQty": "🛒 {{quantity}}x {{name}} added to cart!",
     "wishlist": "Wishlist"
