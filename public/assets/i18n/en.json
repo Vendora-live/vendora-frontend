@@ -826,6 +826,8 @@
     "REFUND_STORE_MISMATCH": "This refund request does not belong to your store.",
     "REFUND_STRIPE_FAILED": "The refund could not be processed by the payment provider.",
     "REFUND_NOT_ITEM_OWNER": "This order item does not belong to you.",
+    "REFUND_EXCEEDS_PAYMENT": "This refund is more than what's left of the payment.",
+    "ORDER_TRANSITION_NOT_ALLOWED": "This status change isn't allowed for this order.",
     "QUESTION_NOT_FOUND": "Question not found.",
     "QUESTION_ALREADY_ANSWERED": "This question has already been answered.",
     "QUESTION_STORE_MISMATCH": "This question does not belong to your store.",
