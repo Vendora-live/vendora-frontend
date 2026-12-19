@@ -826,6 +826,8 @@
     "REFUND_STORE_MISMATCH": "Bu iade talebi mağazanıza ait değil.",
     "REFUND_STRIPE_FAILED": "İade, ödeme sağlayıcısı tarafından işlenemedi.",
     "REFUND_NOT_ITEM_OWNER": "Bu sipariş kalemi size ait değil.",
+    "REFUND_EXCEEDS_PAYMENT": "Bu iade, ödemeden kalan tutardan fazla.",
+    "ORDER_TRANSITION_NOT_ALLOWED": "Bu sipariş için bu durum değişikliği yapılamaz.",
     "QUESTION_NOT_FOUND": "Soru bulunamadı.",
     "QUESTION_ALREADY_ANSWERED": "Bu soru zaten yanıtlanmış.",
     "QUESTION_STORE_MISMATCH": "Bu soru mağazanıza ait değil.",
