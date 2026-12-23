@@ -1,0 +1,69 @@
+name: Deploy — Azure staging
+
+# Manual only. Builds the "staging" configuration and publishes it to
+# https://test.vendora.live. Signs in to Azure with a short-lived token (OIDC):
+# no Azure key is stored in GitHub.
+# GitHub environment "staging" needs these variables (none is secret):
+#   AZURE_CLIENT_ID (terraform output web_deploy_client_id), AZURE_TENANT_ID,
+#   AZURE_SUBSCRIPTION_ID, STRIPE_PUBLISHABLE_KEY (pk_test_... of the staging sandbox)
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Set the Stripe publishable key
+        env:
+          KEY: ${{ vars.STRIPE_PUBLISHABLE_KEY }}
+        run: |
+          [[ "$KEY" =~ ^pk_test_[A-Za-z0-9]+$ ]] || { echo "STRIPE_PUBLISHABLE_KEY must be a pk_test_ key"; exit 1; }
+          sed -i "s/STAGING_STRIPE_PUBLISHABLE_KEY/$KEY/" src/environments/environment.staging.ts
+
+      - name: Build
+        run: npx ng build --configuration staging
+
+      - name: Check that the build only talks to staging
+        run: |
+          cp deploy/azure/staticwebapp.config.json dist/vendora-frontend/browser/
+          grep -rq "https://api.test.vendora.live" dist/vendora-frontend/browser
+          if grep -rl "https://api.vendora.live" dist/vendora-frontend/browser; then echo "production address found"; exit 1; fi
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Read the deployment token
+        id: token
+        run: |
+          token=$(az staticwebapp secrets list --name stapp-vendora-test --resource-group rg-vendora-test --query properties.apiKey -o tsv)
+          echo "::add-mask::$token"
+          echo "value=$token" >> "$GITHUB_OUTPUT"
+
+      - uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.token.outputs.value }}
+          action: upload
+          app_location: dist/vendora-frontend/browser
+          skip_app_build: true
+          skip_api_build: true
