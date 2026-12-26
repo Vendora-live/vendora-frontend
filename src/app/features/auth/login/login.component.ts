@@ -3,6 +3,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { extractErrorMessage } from '../../../core/utils/error.util';
+import { pageAfterSignIn } from '../../../core/utils/return-to.util';
 import { environment } from '../../../../environments/environment';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '../../../core/services/language.service';
@@ -62,7 +63,7 @@ export class LoginComponent implements OnInit {
             this.pendingToken = result.pendingToken;
             this.step = 'totp';
           } else {
-            this.navigateByRole();
+            this.openPageAfterSignIn();
           }
         },
         error: (err) => {
@@ -83,7 +84,7 @@ export class LoginComponent implements OnInit {
       this.authService.verifyTotp(this.pendingToken, code).subscribe({
         next: () => {
           this.isLoading = false;
-          this.navigateByRole();
+          this.openPageAfterSignIn();
         },
         error: (err) => {
           this.isLoading = false;
@@ -101,15 +102,8 @@ export class LoginComponent implements OnInit {
     this.totpForm.reset();
   }
 
-  private navigateByRole() {
-    const role = this.authService.getRole();
-    if (role === 'ADMIN') {
-      this.router.navigate(['/admin/dashboard']);
-    } else if (role === 'CORPORATE') {
-      this.router.navigate(['/corporate/dashboard']);
-    } else {
-      this.router.navigate(['/individual/products']);
-    }
+  private openPageAfterSignIn() {
+    this.router.navigateByUrl(pageAfterSignIn(this.authService.getRole()));
   }
 }
 

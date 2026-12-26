@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { AuthService } from '../../../core/services/auth.service';
-import { homeRouteForRole } from '../../../core/utils/role-route.util';
+import { pageAfterSignIn } from '../../../core/utils/return-to.util';
 import { extractErrorMessage } from '../../../core/utils/error.util';
 
 @Component({
@@ -43,7 +43,7 @@ export class OAuth2CallbackComponent implements OnInit {
         if (params.get('loginSuccess') === 'true') {
             // Cookies are already set by the backend — sync prefs to localStorage
             this.authService.applyOAuth2Login();
-            this.navigateByRole();
+            this.openPageAfterSignIn();
         } else {
             this.router.navigate(['/login']);
         }
@@ -57,7 +57,7 @@ export class OAuth2CallbackComponent implements OnInit {
         this.authService.verifyTotp(null, code).subscribe({
             next: () => {
                 this.isLoading = false;
-                this.navigateByRole();
+                this.openPageAfterSignIn();
             },
             error: err => {
                 this.isLoading = false;
@@ -67,7 +67,7 @@ export class OAuth2CallbackComponent implements OnInit {
         });
     }
 
-    private navigateByRole(): void {
-        this.router.navigate([homeRouteForRole(this.authService.getRole())]);
+    private openPageAfterSignIn(): void {
+        this.router.navigateByUrl(pageAfterSignIn(this.authService.getRole()));
     }
 }

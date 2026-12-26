@@ -16,7 +16,7 @@ features/       auth/ · individual/ (ind-*) · corporate/ (corp-*) · admin/ ·
 ```
 
 ## Routing
-`/individual/**` (INDIVIDUAL), `/corporate/**` (CORPORATE), `/admin/**` (ADMIN), public `/track/:trackingNumber`. All `loadComponent`. Guards: `authGuard` (token), `roleGuard` (`data.roles`), both `CanActivateFn`.
+`/individual/**` (INDIVIDUAL), `/corporate/**` (CORPORATE), `/admin/**` (ADMIN), public `/track/:trackingNumber`. All `loadComponent`. Guards: `authGuard` (token), `roleGuard` (`data.roles`), both `CanActivateFn`. Whoever sends a user to `/login` because a page needs a session calls `rememberPage(url)` first; after sign-in go to `pageAfterSignIn(role)` (mail links rely on it).
 
 ## Conventions
 - i18n: `public/assets/i18n/en.json` + `tr.json`, always add both. Template `{{ 'KEY.sub' | translate }}`, TS `TranslateService.instant()`. No hard-coded UI text. `ToastService` takes a key (+ params); store a key in `errorMessage` and pipe it in the template. Enums: `STATUS.*`, `ROLE.*`, `SENTIMENT.*`.
