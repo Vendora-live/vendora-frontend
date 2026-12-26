@@ -7,16 +7,15 @@ import { ToastService } from '../../../core/services/toast.service';
 import { DtoOrder, OrderStatus } from '../../../shared/models/order';
 import { catchError, switchMap, takeWhile } from 'rxjs/operators';
 import { of, interval, Subscription } from 'rxjs';
-import { environment } from '../../../../environments/environment';
+import { PaymentProvider, PaymentStatus } from '../../../shared/models/payment';
+import { PaymentMethodPickerComponent } from '../../../shared/components/payment-method-picker/payment-method-picker.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { extractErrorMessage } from '../../../core/utils/error.util';
-
-declare var Stripe: any;
 
 @Component({
   selector: 'app-ind-orders',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule],
+  imports: [CommonModule, RouterLink, TranslateModule, PaymentMethodPickerComponent],
   templateUrl: './ind-orders.component.html',
   styleUrl: './ind-orders.component.css'
 })
@@ -31,6 +30,10 @@ export class IndOrdersComponent implements OnInit, OnDestroy {
   isLoading = true;
   cancellingId: number | null = null;
   payingId: number | null = null;
+  paymentMethods: PaymentProvider[] = [];
+  paymentProvider = PaymentProvider.STRIPE;
+  /** The order whose payment method is being chosen. */
+  choosingId: number | null = null;
   private pollSub?: Subscription;
 
   // Pagination (client-side)
@@ -40,11 +43,16 @@ export class IndOrdersComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadOrders();
+    this.paymentService.getMethods().subscribe(methods => this.paymentMethods = methods);
 
     this.route.queryParams.subscribe(params => {
-      if (params['payment'] === 'success') {
-        this.toastService.showSuccess('ORDERS.paid');
-        const orderId = params['orderId'] ? Number(params['orderId']) : null;
+      const orderId = params['orderId'] ? Number(params['orderId']) : null;
+      if (params['payment'] === 'success' || params['payment'] === 'pending') {
+        if (params['payment'] === 'success') {
+          this.toastService.showSuccess('ORDERS.paid');
+        } else {
+          this.toastService.showInfo('ORDERS.payPending');
+        }
         if (orderId) {
           this.pollUntilPaid(orderId);
         }
@@ -139,26 +147,38 @@ export class IndOrdersComponent implements OnInit, OnDestroy {
 
   payNow(orderId: number | undefined): void {
     if (!orderId) return;
+    if (this.paymentMethods.length > 1) {
+      this.choosingId = orderId;
+    } else {
+      this.startPayment(orderId);
+    }
+  }
+
+  confirmMethod(): void {
+    const orderId = this.choosingId;
+    this.choosingId = null;
+    if (orderId) this.startPayment(orderId);
+  }
+
+  private startPayment(orderId: number): void {
     this.payingId = orderId;
-    this.paymentService.create({ orderId }).pipe(
-      catchError(err => {
+    this.paymentService.create({ orderId, provider: this.paymentProvider }).subscribe({
+      next: payment => {
+        if (payment.redirectUrl) {
+          this.toastService.showSuccess('ORDERS.redirecting');
+          this.paymentService.openPage(payment.redirectUrl);
+          return;
+        }
+        if (payment.status === PaymentStatus.SUCCESS) {
+          this.toastService.showSuccess('ORDERS.paid');
+        }
+        this.payingId = null;
+        this.loadOrders();
+      },
+      error: err => {
         this.toastService.showError(extractErrorMessage(err, 'ORDERS.payError'));
         this.payingId = null;
         this.loadOrders(); // already paid: the backend may have just marked it PAID
-        return of(null);
-      })
-    ).subscribe(payment => {
-      if (payment && payment.transactionKey) {
-        this.toastService.showSuccess('ORDERS.redirecting');
-        const stripe = Stripe(environment.stripePublicKey);
-        stripe.redirectToCheckout({ sessionId: payment.transactionKey }).then((result: any) => {
-          if (result.error) {
-            this.toastService.showError(result.error.message);
-            this.payingId = null;
-          }
-        });
-      } else {
-        this.payingId = null;
       }
     });
   }

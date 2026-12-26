@@ -440,3 +440,27 @@
   max-height: 70vh;
   overflow-y: auto;
 }
+
+/* Payment method choice */
+.modal-footer {
+  display: flex;
+  gap: 12px;
+  padding: 0 24px 24px;
+}
+
+.modal-btn {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.modal-btn.pay-confirm {
+  background: var(--ind-accent);
+  border-color: var(--ind-accent);
+  color: #fff;
+}

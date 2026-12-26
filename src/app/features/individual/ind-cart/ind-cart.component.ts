@@ -1,6 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
 import { CouponService } from '../../../core/services/coupon.service';
 import { ProductService } from '../../../core/services/product.service';
@@ -12,15 +12,14 @@ import { AddressService } from '../../../core/services/address.service';
 import { DtoAddress } from '../../../shared/models/address';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { environment } from '../../../../environments/environment';
+import { PaymentProvider, PaymentStatus } from '../../../shared/models/payment';
+import { PaymentMethodPickerComponent } from '../../../shared/components/payment-method-picker/payment-method-picker.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { extractErrorMessage } from '../../../core/utils/error.util';
 
-declare var Stripe: any;
-
 @Component({
   selector: 'app-ind-cart',
-  imports: [CommonModule, RouterLink, FormsModule, TranslateModule],
+  imports: [CommonModule, RouterLink, FormsModule, TranslateModule, PaymentMethodPickerComponent],
   templateUrl: './ind-cart.component.html',
   styleUrl: './ind-cart.component.css'
 })
@@ -32,6 +31,7 @@ export class IndCartComponent implements OnInit {
   orderService = inject(OrderService);
   paymentService = inject(PaymentService);
   private addressService = inject(AddressService);
+  private router = inject(Router);
 
   showClearModal = false;
   showCheckoutModal = false;
@@ -40,6 +40,9 @@ export class IndCartComponent implements OnInit {
   addresses: DtoAddress[] = [];
   selectedAddressId: number | null = null;
   isLoadingAddresses = false;
+
+  paymentMethods: PaymentProvider[] = [];
+  paymentProvider = PaymentProvider.STRIPE;
 
   isProcessing = false;
 
@@ -80,6 +83,7 @@ export class IndCartComponent implements OnInit {
   openCheckoutModal() {
     this.showCheckoutModal = true;
     this.loadAddresses();
+    this.paymentService.getMethods().subscribe(methods => this.paymentMethods = methods);
   }
 
   loadAddresses() {
@@ -134,29 +138,33 @@ export class IndCartComponent implements OnInit {
       if (createdOrder && createdOrder.id) {
         // 2. Initiate Payment
         this.paymentService.create({
-          orderId: createdOrder.id
-        }).pipe(
-          catchError(err => {
+          orderId: createdOrder.id,
+          provider: this.paymentProvider
+        }).subscribe({
+          next: payment => {
+            if (payment.redirectUrl) {
+              this.toastService.showSuccess('CART.redirecting');
+              this.paymentService.openPage(payment.redirectUrl);
+              return;
+            }
+            if (payment.status === PaymentStatus.SUCCESS) {
+              this.toastService.showSuccess('ORDERS.paid');
+            }
+            this.goToOrders();
+          },
+          error: err => {
             this.toastService.showError(extractErrorMessage(err, 'CART.paymentError'));
-            this.isProcessing = false;
-            return of(null);
-          })
-        ).subscribe(payment => {
-          if (payment && payment.transactionKey) {
-            this.toastService.showSuccess('CART.redirecting');
-            const stripe = Stripe(environment.stripePublicKey);
-            stripe.redirectToCheckout({ sessionId: payment.transactionKey }).then((result: any) => {
-              if (result.error) {
-                this.toastService.showError(result.error.message);
-                this.isProcessing = false;
-              }
-            });
-          } else {
-            this.isProcessing = false;
+            this.goToOrders();
           }
         });
       }
     });
+  }
+
+  /** The order exists and the cart is empty now, so paying continues on the orders page. */
+  private goToOrders(): void {
+    this.cartService.refreshMyCart().subscribe();
+    this.router.navigate(['/individual/orders']);
   }
 
   applyCoupon(): void {

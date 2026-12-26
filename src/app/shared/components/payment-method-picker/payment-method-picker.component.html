@@ -1,0 +1,14 @@
+@if (methods.length > 1) {
+  <fieldset class="methods">
+    <legend>{{ 'PAYMENT_METHOD.title' | translate }}</legend>
+    @for (method of methods; track method) {
+      <label class="method" [class.selected]="selected === method">
+        <input type="radio" name="paymentMethod" [value]="method" [checked]="selected === method" (change)="select(method)">
+        <span class="text">
+          <span class="name">{{ ('PAYMENT_METHOD.' + method) | translate }}</span>
+          <span class="hint">{{ ('PAYMENT_METHOD.' + method + '_hint') | translate }}</span>
+        </span>
+      </label>
+    }
+  </fieldset>
+}

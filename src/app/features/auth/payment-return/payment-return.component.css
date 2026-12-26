@@ -1,0 +1,31 @@
+@import '../auth-shared.css';
+
+.return-page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.return-card {
+  max-width: 400px;
+}
+
+.return-card img {
+  width: 56px;
+  height: 56px;
+}
+
+.return-card h1 {
+  margin: 16px 0 8px;
+  color: var(--text-primary);
+  font-size: 1.5rem;
+}
+
+.return-card p {
+  margin: 0 0 24px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}

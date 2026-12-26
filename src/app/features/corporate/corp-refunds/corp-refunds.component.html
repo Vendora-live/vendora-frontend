@@ -48,13 +48,17 @@
             <span class="rejection-text">{{ refund.rejectionReason }}</span>
           </div>
 
-          <div class="refund-actions" *ngIf="refund.status === RefundRequestStatus.PENDING">
+          <p class="refund-note on-its-way" *ngIf="refund.status === RefundRequestStatus.APPROVED">{{ 'CORP_REFUNDS.onItsWay' | translate }}</p>
+          <p class="refund-note" *ngIf="refund.status === RefundRequestStatus.FAILED">{{ 'CORP_REFUNDS.failedNote' | translate }}</p>
+
+          <div class="refund-actions" *ngIf="refund.status === RefundRequestStatus.PENDING || refund.status === RefundRequestStatus.FAILED">
             <button class="approve-btn"
                     (click)="approve(refund.id)"
                     [disabled]="approvingId === refund.id">
-              {{ approvingId === refund.id ? ('CORP_REFUNDS.approving' | translate) : ('CORP_REFUNDS.approve' | translate) }}
+              {{ approvingId === refund.id ? ('CORP_REFUNDS.approving' | translate) : ((refund.status === RefundRequestStatus.FAILED ? 'CORP_REFUNDS.retry' : 'CORP_REFUNDS.approve') | translate) }}
             </button>
             <button class="reject-btn"
+                    *ngIf="refund.status === RefundRequestStatus.PENDING"
                     (click)="openRejectModal(refund.id)"
                     [disabled]="approvingId === refund.id">
               {{ 'CORP_REFUNDS.reject' | translate }}

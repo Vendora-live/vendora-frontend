@@ -23,7 +23,7 @@ features/       auth/ · individual/ (ind-*) · corporate/ (corp-*) · admin/ ·
 - Backend errors: `ErrorTranslationInterceptor` swaps `exception.message` for `ERRORS.<errorKey>`; use `extractErrorMessage(err, 'FALLBACK.key')`. New `MessageType` → add `ERRORS.<NAME>` in both files.
 - Paginated page: service takes `RestPageableRequest`, returns `Observable<RestPageableEntity<T>>`; component holds `pageNumber/pageSize/totalPages`, `loadData()` from `ngOnInit`/`prevPage()`/`nextPage()`; `catchError(() => of(null))`; feedback via `ToastService`.
 - CSS vars: `--text-primary`, `--text-secondary`, `--card-bg`, `--border-color`, `--ind-accent` (green), `--corp-accent` (indigo), `--danger`. Badges: `status-pending|approved|shipped|delivered|cancelled`.
-- Stripe: backend returns `sessionUrl`, frontend redirects.
+- Payment: `PaymentService.getMethods()` → `app-payment-method-picker` → `create({orderId, provider})` → go to `redirectUrl` (no Stripe.js, no key). No `redirectUrl` + `SUCCESS` = free order, already paid. Buyers come back to `/individual/orders?payment=success|cancel|pending`; without a session (mobile app's browser tab) `authGuard` shows `/payment-return`.
 
 ## Gotchas
 - CI (`.github/workflows/ci-cd.yml`) runs on push to `main`; the test job's `working-directory` is wrong (repo root is already the app).
