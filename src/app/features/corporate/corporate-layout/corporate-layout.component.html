@@ -86,6 +86,7 @@
 
       <div class="header-actions">
         <span class="user-chip">{{ profiles.displayName() || corp_email_parsed }}</span>
+        <app-notification-bell class="corporate"></app-notification-bell>
         <!-- Language Toggle -->
         <button class="lang-toggle-btn" (click)="toggleLang()">
           {{ langService.currentLang() === 'tr' ? 'EN' : 'TR' }}

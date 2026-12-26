@@ -1,17 +1,19 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { OrderService } from '../../../core/services/order.service';
 import { ShipmentService } from '../../../core/services/shipment.service';
 import { ReviewService } from '../../../core/services/review.service';
 import { ProductService } from '../../../core/services/product.service';
 import { RefundService } from '../../../core/services/refund.service';
+import { NotificationService } from '../../../core/services/notification.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToastService } from '../../../core/services/toast.service';
 import { DtoOrder, DtoOrderItem, OrderStatus } from '../../../shared/models/order';
 import { DtoShipment, ShipmentStatus } from '../../../shared/models/shipment';
 import { DtoRefundResponse, RefundRequestStatus } from '../../../shared/models/refund';
 import { catchError } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { ReviewWidgetComponent } from '../../../shared/components/review-widget/review-widget.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -27,11 +29,14 @@ import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/
 })
 export class IndOrderDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
   private orderService = inject(OrderService);
   private shipmentService = inject(ShipmentService);
   private reviewService = inject(ReviewService);
   private refundService = inject(RefundService);
   private toastService = inject(ToastService);
+  private changes$ = inject(NotificationService).changes('ORDER_SHIPPED', 'ORDER_DELIVERED', 'REFUND_APPROVED', 'REFUND_REJECTED').pipe(takeUntilDestroyed());
   private productService = inject(ProductService);
   private translate = inject(TranslateService);
 
@@ -45,6 +50,8 @@ export class IndOrderDetailComponent implements OnInit {
   reviewedProductIds = new Set<number>();
   reviewProductId: number | null = null;
   showReviewModal = false;
+  private reviewWanted = false;
+  private reviewsLoaded = false;
 
   // Refund State
   RefundRequestStatus = RefundRequestStatus;
@@ -55,15 +62,47 @@ export class IndOrderDetailComponent implements OnInit {
   submittingRefund = false;
 
   ngOnInit(): void {
-    const idParam = this.route.snapshot.paramMap.get('id');
-    if (idParam) {
-      this.loadOrder(parseInt(idParam, 10));
-      this.loadMyReviews();
+    // The bell can lead from one order straight to another; the component then stays the same.
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      const idParam = params.get('id');
+      if (idParam) {
+        this.order = null;
+        this.closeReviewModal();
+        this.closeRefundModal();
+        this.loadOrder(parseInt(idParam, 10));
+        this.loadMyReviews();
+        this.loadMyRefundRequests();
+      } else {
+        this.toastService.showError('ORDER_DETAIL.invalidId');
+        this.isLoading = false;
+      }
+    });
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      this.reviewWanted = params.has('review');
+      this.openWantedReview();
+    });
+    this.changes$.subscribe(() => {
+      if (this.order?.id) this.loadOrder(this.order.id, true);
       this.loadMyRefundRequests();
-    } else {
-      this.toastService.showError('ORDER_DETAIL.invalidId');
-      this.isLoading = false;
+    });
+  }
+
+  /** "Review" in the bell: opens the form for the first delivered product without a review. */
+  private openWantedReview(): void {
+    if (!this.reviewWanted || !this.order || !this.reviewsLoaded) return;
+    if (String(this.order.id) !== this.route.snapshot.paramMap.get('id')) return; // still the previous order
+    this.reviewWanted = false;
+    const productId = (this.order.subOrders ?? [])
+      .filter(sub => sub.status === OrderStatus.DELIVERED)
+      .flatMap(sub => sub.items ?? [])
+      .map(item => item.productId)
+      .find(id => !this.reviewedProductIds.has(id));
+    if (productId) {
+      this.reviewProductId = productId;
+      this.showReviewModal = true;
     }
+    // so a reload does not open it again, and the same button works a second time
+    this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
   }
 
   loadMyReviews(): void {
@@ -75,16 +114,19 @@ export class IndOrderDetailComponent implements OnInit {
           this.reviewedProductIds.add(r.productId);
         }
       });
+      this.reviewsLoaded = true;
+      this.openWantedReview();
     });
   }
 
-  loadOrder(orderId: number): void {
-    this.isLoading = true;
+  /** `quiet`: refreshed by a live update, so no spinner and no error message. */
+  loadOrder(orderId: number, quiet = false): void {
+    this.isLoading = !quiet;
     this.orderService.getById(orderId).pipe(
       catchError(() => {
-        this.toastService.showError('ORDER_DETAIL.loadError');
+        if (!quiet) this.toastService.showError('ORDER_DETAIL.loadError');
         this.isLoading = false;
-        return of(null);
+        return quiet ? EMPTY : of(null);
       })
     ).subscribe(order => {
       this.order = order;
@@ -108,6 +150,7 @@ export class IndOrderDetailComponent implements OnInit {
         }
       }
       this.isLoading = false;
+      this.openWantedReview();
     });
   }
 
@@ -120,7 +163,7 @@ export class IndOrderDetailComponent implements OnInit {
   }
 
   loadShipmentForSubOrder(subOrderId: number): void {
-    this.shipmentsMap[subOrderId] = null;
+    this.shipmentsMap[subOrderId] ??= null;
     this.shipmentService.getByOrderId(subOrderId).pipe(
       catchError(() => of(null))
     ).subscribe(shipment => {

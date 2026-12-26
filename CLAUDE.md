@@ -20,6 +20,7 @@ features/       auth/ · individual/ (ind-*) · corporate/ (corp-*) · admin/ ·
 
 ## Conventions
 - i18n: `public/assets/i18n/en.json` + `tr.json`, always add both. Template `{{ 'KEY.sub' | translate }}`, TS `TranslateService.instant()`. No hard-coded UI text. `ToastService` takes a key (+ params); store a key in `errorMessage` and pipe it in the template. Enums: `STATUS.*`, `ROLE.*`, `SENTIMENT.*`.
+- Notifications: `NotificationService` holds the bell's list, unread count and the SSE connection (`app-notification-bell` opens and closes it). A new type = `NotificationType` + a row in `notification-views.ts` + EN/TR `NOTIFICATIONS.<TYPE>.{title,body}`. A screen that must stay fresh subscribes to `changes('TYPE', …)` and reloads quietly.
 - Backend errors: `ErrorTranslationInterceptor` swaps `exception.message` for `ERRORS.<errorKey>`; use `extractErrorMessage(err, 'FALLBACK.key')`. New `MessageType` → add `ERRORS.<NAME>` in both files.
 - Paginated page: service takes `RestPageableRequest`, returns `Observable<RestPageableEntity<T>>`; component holds `pageNumber/pageSize/totalPages`, `loadData()` from `ngOnInit`/`prevPage()`/`nextPage()`; `catchError(() => of(null))`; feedback via `ToastService`.
 - CSS vars: `--text-primary`, `--text-secondary`, `--card-bg`, `--border-color`, `--ind-accent` (green), `--corp-accent` (indigo), `--danger`. Badges: `status-pending|approved|shipped|delivered|cancelled`.

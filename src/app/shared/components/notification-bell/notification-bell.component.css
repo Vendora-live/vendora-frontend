@@ -1,0 +1,93 @@
+:host { --bell-accent: var(--ind-accent); --bell-tint: var(--ind-accent-hover); position: relative; display: block; }
+:host(.corporate) { --bell-accent: var(--corp-accent); --bell-tint: var(--corp-accent-hover); }
+
+button { font-family: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--bell-accent); outline-offset: 2px; }
+
+.bell-btn {
+  position: relative;
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--btn-ghost-bg);
+  border: 1px solid var(--btn-ghost-border);
+  border-radius: 10px;
+  font-size: 1.1rem;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+:host(.corporate) .bell-btn { width: 34px; height: 34px; border-radius: 8px; font-size: 1rem; }
+.bell-btn:hover, .bell-btn[aria-expanded="true"] { background: var(--bell-tint); border-color: var(--bell-accent); }
+
+.bell-badge {
+  position: absolute; top: -6px; right: -6px;
+  padding: 2px 6px;
+  background: #dc2626; color: #fff;
+  border: 2px solid var(--header-bg); border-radius: 10px;
+  font-size: 0.65rem; font-weight: 700; line-height: 1.2;
+}
+
+.bell-panel {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 60;
+  width: 380px;
+  background: var(--modal-bg);
+  border: 1px solid var(--modal-border); border-radius: 14px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.25);
+  overflow: hidden;
+}
+
+.bell-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+.bell-head h4 { margin: 0; font-size: 0.95rem; color: var(--text-primary); }
+
+.bell-link { padding: 4px 0; background: none; border: 0; color: var(--bell-accent); font-size: 0.8rem; font-weight: 600; }
+.bell-link:hover { text-decoration: underline; }
+.bell-more { display: block; width: 100%; padding: 14px; }
+
+.bell-list { max-height: min(460px, 70vh); overflow-y: auto; }
+
+.bell-row { border-bottom: 1px solid var(--border-color); }
+.bell-row:last-of-type { border-bottom: 0; }
+.bell-row.unread { background: var(--bell-tint); }
+
+.bell-open {
+  display: flex; align-items: flex-start; gap: 12px;
+  width: 100%; padding: 12px 16px;
+  background: none; border: 0; text-align: left; color: inherit;
+}
+.bell-open:hover { background: var(--btn-ghost-bg); }
+.bell-open:focus-visible { outline-offset: -2px; }
+
+.bell-icon {
+  flex-shrink: 0;
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--btn-ghost-bg); border-radius: 10px;
+  font-size: 1.15rem; object-fit: cover;
+}
+.bell-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bell-title { font-size: 0.86rem; font-weight: 400; color: var(--text-secondary); }
+.bell-body { font-size: 0.8rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+.bell-time { font-size: 0.73rem; color: var(--text-secondary); }
+
+.bell-row.unread .bell-title { font-weight: 700; color: var(--text-primary); }
+.bell-row:not(.unread) .bell-icon { opacity: 0.6; }
+
+.bell-dot { flex-shrink: 0; width: 8px; height: 8px; margin-top: 6px; background: var(--bell-accent); border-radius: 50%; }
+
+.bell-action {
+  margin: 0 16px 12px 68px; padding: 6px 14px;
+  background: none; border: 1px solid var(--bell-accent); border-radius: 8px;
+  color: var(--bell-accent); font-size: 0.8rem; font-weight: 600;
+}
+.bell-action:hover { background: var(--bell-tint); }
+
+.bell-empty { margin: 0; padding: 36px 16px; text-align: center; font-size: 0.85rem; color: var(--text-secondary); }
+
+@media (max-width: 768px) {
+  /* The header is the containing block: the panel spans it, whatever stands next to the bell. */
+  :host { position: static; }
+  .bell-btn { position: relative; }
+  .bell-panel { left: 12px; right: 12px; width: auto; }
+}
