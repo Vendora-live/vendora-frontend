@@ -31,13 +31,6 @@ jobs:
 
       - run: npm ci
 
-      - name: Set the Stripe publishable key
-        env:
-          KEY: ${{ vars.STRIPE_PUBLISHABLE_KEY }}
-        run: |
-          [[ "$KEY" =~ ^pk_test_[A-Za-z0-9]+$ ]] || { echo "STRIPE_PUBLISHABLE_KEY must be a pk_test_ key"; exit 1; }
-          sed -i "s/STAGING_STRIPE_PUBLISHABLE_KEY/$KEY/" src/environments/environment.staging.ts
-
       - name: Build
         run: npx ng build --configuration staging
 

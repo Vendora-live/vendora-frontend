@@ -45,6 +45,8 @@
             </div>
           </div>
 
+          <p class="refund-note" *ngIf="refund.status === RefundRequestStatus.APPROVED">{{ 'MY_REFUNDS.onItsWay' | translate }}</p>
+
           <div class="rejection-box" *ngIf="refund.rejectionReason">
             <span class="rejection-label">{{ 'MY_REFUNDS.rejectionReason' | translate }}:</span>
             <span class="rejection-text">{{ refund.rejectionReason }}</span>

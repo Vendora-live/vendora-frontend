@@ -294,12 +294,13 @@
     "noOrders": "No orders found",
     "noOrdersDesc": "You haven't placed any orders yet.",
     "paid": "Payment completed successfully!",
-    "payCancelled": "Payment cancelled.",
+    "payCancelled": "The payment was not completed. You can pay for your order here.",
     "loadError": "Failed to load orders.",
     "cancelError": "Failed to cancel order.",
     "cancelled": "Order cancelled successfully.",
     "payError": "Payment initiation failed.",
-    "redirecting": "Redirecting to payment..."
+    "redirecting": "Redirecting to payment...",
+    "payPending": "We couldn't confirm your payment yet. Your order updates by itself within a few minutes."
   },
   "ORDER_DETAIL": {
     "backToOrders": "← Back to My Orders",
@@ -555,7 +556,8 @@
     "reason": "Return Reason",
     "requestedOn": "Requested On",
     "rejectionReason": "Rejection Reason",
-    "loadError": "Failed to load refund requests."
+    "loadError": "Failed to load refund requests.",
+    "onItsWay": "Approved. Your money is on its way."
   },
   "CORP_REFUNDS": {
     "title": "Refund Requests",
@@ -582,7 +584,10 @@
     "approveError": "Failed to approve refund.",
     "approved": "Refund approved successfully.",
     "rejectError": "Failed to reject refund.",
-    "rejected": "Refund request rejected."
+    "rejected": "Refund request rejected.",
+    "retry": "Try again",
+    "onItsWay": "Approved. The money is on its way to the customer.",
+    "failedNote": "The payment provider refused this refund. The money has not been sent."
   },
   "ADMIN_DASH": {
     "title": "Admin Dashboard",
@@ -845,7 +850,9 @@
     "GOOGLE_TOKEN_INVALID": "Your Google sign-in could not be verified.",
     "HANDOFF_CODE_INVALID": "This link is invalid or has expired. Please sign in again.",
     "GENERAL_EXCEPTION": "Something went wrong. Please try again.",
-    "VALIDATION_ERROR": "Some of the details are invalid. Check them and try again."
+    "VALIDATION_ERROR": "Some of the details are invalid. Check them and try again.",
+    "PAYMENT_PROVIDER_UNAVAILABLE": "The payment provider is not answering right now. Try again shortly or choose another payment method.",
+    "PAYMENT_METHOD_NOT_AVAILABLE": "This payment method is not available right now. Please choose another one."
   },
   "ADMIN_LOGS": {
     "title": "System Audit Logs",
@@ -1330,5 +1337,17 @@
     "New": "New",
     "Returning": "Returning",
     "Loyal": "Loyal"
+  },
+  "PAYMENT_METHOD": {
+    "title": "Payment method",
+    "STRIPE": "Card (Stripe)",
+    "STRIPE_hint": "Pay on Stripe's secure page",
+    "IYZICO": "iyzico",
+    "IYZICO_hint": "Pay on iyzico's secure page"
+  },
+  "PAYMENT_RETURN": {
+    "title": "You can close this page",
+    "text": "If you came from the Vendora app, close this tab and go back to the app. The result of your payment is shown there.",
+    "signIn": "Sign in to Vendora on the web"
   }
 }

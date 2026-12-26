@@ -76,13 +76,15 @@ export class CorpRefundsComponent implements OnInit {
       catchError(err => {
         this.toastService.showError(extractErrorMessage(err, 'CORP_REFUNDS.approveError'));
         this.approvingId = null;
+        this.loadRefunds(); // refused by the provider: now FAILED, can be tried again
         return of(null);
       })
     ).subscribe(res => {
       if (res) {
         const idx = this.refunds.findIndex(r => r.id === refundId);
         if (idx !== -1) this.refunds[idx] = res;
-        this.toastService.showSuccess('CORP_REFUNDS.approved');
+        this.toastService.showSuccess(
+          res.status === RefundRequestStatus.APPROVED ? 'CORP_REFUNDS.onItsWay' : 'CORP_REFUNDS.approved');
       }
       this.approvingId = null;
     });

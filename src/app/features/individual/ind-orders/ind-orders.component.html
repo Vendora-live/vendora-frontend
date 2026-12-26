@@ -97,3 +97,13 @@
     <p>{{ 'ORDERS.noOrdersDesc' | translate }}</p>
   </div>
 </div>
+
+<div class="modal-overlay" *ngIf="choosingId" (click)="choosingId = null">
+  <div class="modal-content" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <app-payment-method-picker class="modal-body" [methods]="paymentMethods" [(selected)]="paymentProvider" />
+    <div class="modal-footer">
+      <button class="modal-btn" (click)="choosingId = null">{{ 'COMMON.cancel' | translate }}</button>
+      <button class="modal-btn pay-confirm" (click)="confirmMethod()">{{ 'ORDERS.payNow' | translate }}</button>
+    </div>
+  </div>
+</div>

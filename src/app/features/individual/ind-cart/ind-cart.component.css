@@ -634,6 +634,11 @@
   background: rgba(139, 92, 246, 0.05);
 }
 
+.checkout-methods {
+  display: block;
+  margin-top: 20px;
+}
+
 .addr-details {
   display: flex;
   flex-direction: column;

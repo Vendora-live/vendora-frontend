@@ -22,6 +22,11 @@ export const routes: Routes = [
     { path: 'verify-email', component: VerifyEmailComponent },
     { path: 'auth/handoff', component: HandoffComponent },
     { path: 'oauth2/callback', component: OAuth2CallbackComponent },
+    {
+        path: 'payment-return',
+        loadComponent: () => import('./features/auth/payment-return/payment-return.component')
+            .then(m => m.PaymentReturnComponent)
+    },
 
     // ── Individual Paneli ──────────────────────────────────────────────────────
     {

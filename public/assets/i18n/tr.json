@@ -294,12 +294,13 @@
     "noOrders": "Sipariş bulunamadı",
     "noOrdersDesc": "Henüz sipariş vermediniz.",
     "paid": "Ödemeniz tamamlandı.",
-    "payCancelled": "Ödeme iptal edildi.",
+    "payCancelled": "Ödeme tamamlanmadı. Siparişinizi buradan ödeyebilirsiniz.",
     "loadError": "Siparişler yüklenemedi.",
     "cancelError": "Sipariş iptal edilemedi.",
     "cancelled": "Sipariş iptal edildi.",
     "payError": "Ödeme başlatılamadı.",
-    "redirecting": "Ödemeye yönlendiriliyorsunuz..."
+    "redirecting": "Ödemeye yönlendiriliyorsunuz...",
+    "payPending": "Ödemenizi henüz doğrulayamadık. Siparişiniz birkaç dakika içinde kendiliğinden güncellenir."
   },
   "ORDER_DETAIL": {
     "backToOrders": "← Siparişlerime Dön",
@@ -555,7 +556,8 @@
     "reason": "İade Nedeni",
     "requestedOn": "Talep Tarihi",
     "rejectionReason": "Red Gerekçesi",
-    "loadError": "İade talepleri yüklenemedi."
+    "loadError": "İade talepleri yüklenemedi.",
+    "onItsWay": "Onaylandı. Paranız yolda."
   },
   "CORP_REFUNDS": {
     "title": "İade Talepleri",
@@ -582,7 +584,10 @@
     "approveError": "İade onaylanamadı.",
     "approved": "İade onaylandı.",
     "rejectError": "İade reddedilemedi.",
-    "rejected": "İade talebi reddedildi."
+    "rejected": "İade talebi reddedildi.",
+    "retry": "Yeniden Dene",
+    "onItsWay": "Onaylandı. Para müşteriye doğru yolda.",
+    "failedNote": "Ödeme sağlayıcısı bu iadeyi kabul etmedi. Para gönderilmedi."
   },
   "ADMIN_DASH": {
     "title": "Yönetim Paneli",
@@ -845,7 +850,9 @@
     "GOOGLE_TOKEN_INVALID": "Google girişiniz doğrulanamadı.",
     "HANDOFF_CODE_INVALID": "Bu bağlantı geçersiz veya süresi dolmuş. Lütfen tekrar giriş yapın.",
     "GENERAL_EXCEPTION": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
-    "VALIDATION_ERROR": "Bazı bilgiler geçersiz. Kontrol edip tekrar deneyin."
+    "VALIDATION_ERROR": "Bazı bilgiler geçersiz. Kontrol edip tekrar deneyin.",
+    "PAYMENT_PROVIDER_UNAVAILABLE": "Ödeme sağlayıcısı şu anda yanıt vermiyor. Biraz sonra tekrar deneyin veya başka bir ödeme yöntemi seçin.",
+    "PAYMENT_METHOD_NOT_AVAILABLE": "Bu ödeme yöntemi şu anda kullanılamıyor. Lütfen başka bir yöntem seçin."
   },
   "ADMIN_LOGS": {
     "title": "Sistem Kayıtları",
@@ -1330,5 +1337,17 @@
     "New": "Yeni",
     "Returning": "Tekrar gelen",
     "Loyal": "Sadık"
+  },
+  "PAYMENT_METHOD": {
+    "title": "Ödeme yöntemi",
+    "STRIPE": "Kart (Stripe)",
+    "STRIPE_hint": "Stripe'ın güvenli sayfasında ödeyin",
+    "IYZICO": "iyzico",
+    "IYZICO_hint": "iyzico'nun güvenli sayfasında ödeyin"
+  },
+  "PAYMENT_RETURN": {
+    "title": "Bu sayfayı kapatabilirsiniz",
+    "text": "Vendora uygulamasından geldiyseniz bu sekmeyi kapatıp uygulamaya dönün. Ödemenizin sonucu orada görünür.",
+    "signIn": "Vendora'ya web'den giriş yap"
   }
 }

@@ -86,7 +86,7 @@ Routing is defined in `app.routes.ts`. All feature routes are lazy-loaded via `l
 ### Shopping (Individual)
 - Browse all stores and products, filter by category and price
 - Add to cart, update quantities, remove items
-- Checkout with Stripe-powered payment form
+- Checkout on the Stripe or iyzico payment page
 - Automatic multi-store order splitting — one payment, multiple sub-orders generated server-side
 - Active orders list + order detail with per-item status and live shipment tracking
 - Purchase history with search, filter (All / In Progress / Delivered / Cancelled), and CSV export
@@ -177,16 +177,14 @@ The base API URL is set in `src/environments/`:
 export const environment = {
   production: false,
   baseUrl: 'http://localhost:8080/api',
-  serverUrl: 'http://localhost:8080',
-  stripePublicKey: 'pk_test_...'
+  serverUrl: 'http://localhost:8080'
 };
 
 // environment.ts (production / Docker)
 export const environment = {
   production: true,
   baseUrl: '/api',   // Nginx reverse-proxy handles routing
-  serverUrl: '',
-  stripePublicKey: 'pk_live_...'
+  serverUrl: ''
 };
 ```
 
@@ -204,7 +202,7 @@ export const environment = {
 | `RefundService` | Create refund requests, get user/store requests, approve, reject |
 | `ReviewService` | CRUD reviews, `getMyReviews()`, `getCorporateReviews()` |
 | `StoreService` | Store CRUD, `getMyStores()` |
-| `PaymentService` | Initiate Stripe checkout, handle redirect result |
+| `PaymentService` | Payment methods, start a payment, open the provider's page |
 | `AnalyticsService` | Fetch KPIs and chart datasets from backend |
 | `AiAgentService` | Send questions to the backend AI proxy, receive structured responses |
 | `ChatHistoryService` | CRUD for AI chat sessions |

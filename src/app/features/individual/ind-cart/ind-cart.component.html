@@ -140,6 +140,8 @@
           </label>
         </div>
       </div>
+
+      <app-payment-method-picker class="checkout-methods" [methods]="paymentMethods" [(selected)]="paymentProvider" />
     </div>
     <div class="modal-footer">
       <button class="modal-btn outline" (click)="cancelCheckout()">{{ 'COMMON.cancel' | translate }}</button>
