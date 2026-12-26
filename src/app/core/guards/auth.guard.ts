@@ -1,8 +1,9 @@
 import { inject } from "@angular/core";
-import { ActivatedRouteSnapshot, CanActivateFn, Router } from "@angular/router";
+import { ActivatedRouteSnapshot, CanActivateFn, Router, RouterStateSnapshot } from "@angular/router";
 import { AuthService } from "../services/auth.service";
+import { rememberPage } from "../utils/return-to.util";
 
-export const authGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
+export const authGuard: CanActivateFn = (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
     const authService = inject(AuthService);
     const router = inject(Router);
 
@@ -11,6 +12,10 @@ export const authGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
     }
 
     // The mobile app opens the payment page in a browser tab where nobody is signed in.
-    const target = route.queryParamMap.has('payment') ? '/payment-return' : '/login';
-    return router.createUrlTree([target]);
+    if (route.queryParamMap.has('payment')) {
+        return router.createUrlTree(['/payment-return']);
+    }
+
+    rememberPage(state.url);
+    return router.createUrlTree(['/login']);
 }

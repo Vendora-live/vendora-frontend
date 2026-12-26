@@ -3,10 +3,12 @@ import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { OrderService } from '../../../core/services/order.service';
 import { PaymentService } from '../../../core/services/payment.service';
+import { NotificationService } from '../../../core/services/notification.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToastService } from '../../../core/services/toast.service';
 import { DtoOrder, OrderStatus } from '../../../shared/models/order';
 import { catchError, switchMap, takeWhile } from 'rxjs/operators';
-import { of, interval, Subscription } from 'rxjs';
+import { EMPTY, of, interval, Subscription } from 'rxjs';
 import { PaymentProvider, PaymentStatus } from '../../../shared/models/payment';
 import { PaymentMethodPickerComponent } from '../../../shared/components/payment-method-picker/payment-method-picker.component';
 import { TranslateModule } from '@ngx-translate/core';
@@ -23,6 +25,7 @@ export class IndOrdersComponent implements OnInit, OnDestroy {
   private orderService = inject(OrderService);
   private paymentService = inject(PaymentService);
   private toastService = inject(ToastService);
+  private changes$ = inject(NotificationService).changes('ORDER_SHIPPED', 'ORDER_DELIVERED').pipe(takeUntilDestroyed());
   private route = inject(ActivatedRoute);
 
   allActiveOrders: DtoOrder[] = [];
@@ -43,6 +46,7 @@ export class IndOrdersComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadOrders();
+    this.changes$.subscribe(() => this.loadOrders(true));
     this.paymentService.getMethods().subscribe(methods => this.paymentMethods = methods);
 
     this.route.queryParams.subscribe(params => {
@@ -86,13 +90,14 @@ export class IndOrdersComponent implements OnInit, OnDestroy {
     });
   }
 
-  loadOrders(): void {
-    this.isLoading = true;
+  /** `quiet`: refreshed by a live update, so no spinner, no error message and the same page. */
+  loadOrders(quiet = false): void {
+    this.isLoading = !quiet;
     this.orderService.getMyOrders({ pageNumber: 0, pageSize: 1000 }).pipe(
       catchError(() => {
-        this.toastService.showError('ORDERS.loadError');
+        if (!quiet) this.toastService.showError('ORDERS.loadError');
         this.isLoading = false;
-        return of(null);
+        return quiet ? EMPTY : of(null);
       })
     ).subscribe(res => {
       const activeStatuses: OrderStatus[] = [
@@ -100,8 +105,8 @@ export class IndOrdersComponent implements OnInit, OnDestroy {
         OrderStatus.PARTIALLY_SHIPPED, OrderStatus.PARTIALLY_DELIVERED
       ];
       this.allActiveOrders = (res?.content || []).filter(o => activeStatuses.includes(o.status));
-      this.pageNumber = 0;
       this.totalPages = Math.ceil(this.allActiveOrders.length / this.pageSize);
+      this.pageNumber = quiet ? Math.max(0, Math.min(this.pageNumber, this.totalPages - 1)) : 0;
       this.slicePage();
       this.isLoading = false;
     });

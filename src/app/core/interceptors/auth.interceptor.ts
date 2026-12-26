@@ -3,6 +3,7 @@ import { inject, Injectable, Injector } from '@angular/core';
 import { BehaviorSubject, catchError, filter, Observable, switchMap, take, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { Router } from '@angular/router';
+import { rememberPage } from '../utils/return-to.util';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
@@ -49,6 +50,7 @@ export class AuthInterceptor implements HttpInterceptor {
                 catchError(error => {
                     this.isRefreshing = false;
                     this.authService.clearStorage();
+                    rememberPage(this.router.url);
                     this.router.navigate(['/login']);
                     return throwError(() => error);
                 })

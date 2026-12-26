@@ -2,10 +2,12 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { RefundService } from '../../../core/services/refund.service';
+import { NotificationService } from '../../../core/services/notification.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToastService } from '../../../core/services/toast.service';
 import { DtoRefundResponse, RefundRequestStatus } from '../../../shared/models/refund';
 import { catchError } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
@@ -18,6 +20,7 @@ import { TranslateModule } from '@ngx-translate/core';
 export class IndRefundsComponent implements OnInit {
   private refundService = inject(RefundService);
   private toastService = inject(ToastService);
+  private changes$ = inject(NotificationService).changes('REFUND_APPROVED', 'REFUND_REJECTED').pipe(takeUntilDestroyed());
 
   RefundRequestStatus = RefundRequestStatus;
 
@@ -30,15 +33,17 @@ export class IndRefundsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadRefunds();
+    this.changes$.subscribe(() => this.loadRefunds(true));
   }
 
-  loadRefunds(): void {
-    this.isLoading = true;
+  /** `quiet`: refreshed by a live update, so no spinner and no error message. */
+  loadRefunds(quiet = false): void {
+    this.isLoading = !quiet;
     this.refundService.getMyRequests({ pageNumber: this.pageNumber, pageSize: this.pageSize }).pipe(
       catchError(() => {
-        this.toastService.showError('MY_REFUNDS.loadError');
+        if (!quiet) this.toastService.showError('MY_REFUNDS.loadError');
         this.isLoading = false;
-        return of(null);
+        return quiet ? EMPTY : of(null);
       })
     ).subscribe(res => {
       this.refunds = res?.content || [];

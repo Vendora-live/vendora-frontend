@@ -1,0 +1,37 @@
+<button type="button" class="bell-btn" (click)="open.set(!open())" [attr.aria-expanded]="open()"
+  [attr.aria-label]="'NOTIFICATIONS.title' | translate" [title]="'NOTIFICATIONS.title' | translate">
+  🔔
+  <span class="bell-badge" *ngIf="notifications.unread() as count">{{ count > 9 ? '9+' : count }}</span>
+</button>
+
+<section class="bell-panel" *ngIf="open()" [attr.aria-label]="'NOTIFICATIONS.title' | translate">
+  <header class="bell-head">
+    <h4>{{ 'NOTIFICATIONS.title' | translate }}</h4>
+    <button type="button" class="bell-link" *ngIf="notifications.unread()" (click)="notifications.markAllRead()">
+      {{ 'NOTIFICATIONS.readAll' | translate }}
+    </button>
+  </header>
+
+  <div class="bell-list">
+    <article class="bell-row" *ngFor="let n of notifications.items()" [class.unread]="!n.readAt">
+      <button type="button" class="bell-open" (click)="go(n, view(n)?.target?.(n))">
+        <img *ngIf="imageUrl(n) as src; else icon" [src]="src" alt="" class="bell-icon">
+        <ng-template #icon><span class="bell-icon" aria-hidden="true">{{ view(n)?.icon ?? '🔔' }}</span></ng-template>
+        <span class="bell-text">
+          <span class="bell-title">{{ titleKey(n) | translate }}</span>
+          <span class="bell-body" *ngIf="view(n)">{{ 'NOTIFICATIONS.' + n.type + '.body' | translate: bodyParams(n) }}</span>
+          <span class="bell-time">{{ when(n) }}</span>
+        </span>
+        <span class="bell-dot" *ngIf="!n.readAt" role="img" [attr.aria-label]="'NOTIFICATIONS.unread' | translate"></span>
+      </button>
+      <button type="button" class="bell-action" *ngIf="view(n)?.action as action" (click)="go(n, action.target(n))">
+        {{ action.label | translate }}
+      </button>
+    </article>
+
+    <p class="bell-empty" *ngIf="!notifications.items().length">{{ 'NOTIFICATIONS.empty' | translate }}</p>
+    <button type="button" class="bell-link bell-more" *ngIf="notifications.hasMore()" (click)="notifications.loadMore()">
+      {{ 'NOTIFICATIONS.more' | translate }}
+    </button>
+  </div>
+</section>

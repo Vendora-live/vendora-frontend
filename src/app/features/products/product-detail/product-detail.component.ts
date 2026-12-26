@@ -1,4 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Location, CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -28,6 +29,7 @@ const RV_MAX = 10;
 })
 export class ProductDetailComponent implements OnInit {
     private route = inject(ActivatedRoute);
+    private destroyRef = inject(DestroyRef);
     private location = inject(Location);
     private productService = inject(ProductService);
     private cartService = inject(CartService);
@@ -54,7 +56,15 @@ export class ProductDetailComponent implements OnInit {
     isSubmittingQuestion = false;
 
     ngOnInit(): void {
-        const id = Number(this.route.snapshot.paramMap.get('id'));
+        // The bell can lead from one product straight to another; the component then stays the same.
+        this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => this.load(Number(params.get('id'))));
+    }
+
+    private load(id: number): void {
+        this.isLoading = true;
+        this.errorMessage = '';
+        this.quantity = 1;
+        this.questions = [];
         if (id) {
             this.productService.getProductById(id).subscribe({
                 next: (data) => {

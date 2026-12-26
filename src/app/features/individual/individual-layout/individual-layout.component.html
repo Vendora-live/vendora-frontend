@@ -94,6 +94,8 @@
           <span class="cart-badge" *ngIf="(cartService.currentCart$ | async)?.totalItems as count">{{ count }}</span>
         </a>
 
+        <app-notification-bell></app-notification-bell>
+
         <!-- Language Toggle -->
         <button class="lang-toggle-btn" (click)="toggleLang()">
           {{ langService.currentLang() === 'tr' ? 'EN' : 'TR' }}

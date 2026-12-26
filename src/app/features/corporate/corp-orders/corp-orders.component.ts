@@ -1,14 +1,17 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { OrderService } from '../../../core/services/order.service';
 import { StoreService } from '../../../core/services/store.service';
 import { ShipmentService } from '../../../core/services/shipment.service';
+import { NotificationService } from '../../../core/services/notification.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToastService } from '../../../core/services/toast.service';
 import { DtoOrder, OrderStatus } from '../../../shared/models/order';
 import { Store } from '../../../shared/models/store';
 import { catchError } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 import { extractErrorMessage } from '../../../core/utils/error.util';
 
@@ -20,9 +23,12 @@ import { extractErrorMessage } from '../../../core/utils/error.util';
 })
 export class CorpOrdersComponent implements OnInit {
   private orderService = inject(OrderService);
+  private route = inject(ActivatedRoute);
+  private destroyRef = inject(DestroyRef);
   private storeService = inject(StoreService);
   private shipmentService = inject(ShipmentService);
   private toastService = inject(ToastService);
+  private changes$ = inject(NotificationService).changes('NEW_ORDER').pipe(takeUntilDestroyed());
 
   OrderStatus = OrderStatus;
 
@@ -46,6 +52,11 @@ export class CorpOrdersComponent implements OnInit {
   };
 
   ngOnInit(): void {
+    this.changes$.subscribe(() => this.loadOrders(true));
+    // opened from the bell: unfold that order
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      if (params.has('orderId')) this.expandedOrderId = Number(params.get('orderId'));
+    });
     this.storeService.getMyStores({ pageNumber: 0, pageSize: 10 }).subscribe({
       next: (res) => {
         const stores = res?.content || [];
@@ -57,14 +68,15 @@ export class CorpOrdersComponent implements OnInit {
     });
   }
 
-  loadOrders(): void {
+  /** `quiet`: refreshed by a live update, so no spinner and no error message. */
+  loadOrders(quiet = false): void {
     if (!this.selectedStoreId) return;
-    this.isLoading = true;
+    this.isLoading = !quiet;
     this.orderService.getStoreOrders(this.selectedStoreId, { pageNumber: this.pageNumber, pageSize: this.pageSize }).pipe(
       catchError(() => {
-        this.toastService.showError('CORP_ORDERS.loadError');
+        if (!quiet) this.toastService.showError('CORP_ORDERS.loadError');
         this.isLoading = false;
-        return of(null);
+        return quiet ? EMPTY : of(null);
       })
     ).subscribe(res => {
       this.orders = res?.content || [];
