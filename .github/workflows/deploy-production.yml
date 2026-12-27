@@ -1,0 +1,100 @@
+name: Deploy — Production
+
+# Manual only, and it waits for the approval of the "production" environment.
+# Publishes the web app to https://vendora.live (S3 + CloudFront). Signs in to
+# AWS with a short-lived token (OIDC): no AWS key is stored in GitHub.
+# GitHub environment "production" needs these variables (none is secret), from
+# `terraform output` in vendora-infra/terraform/envs/aws-web:
+#   AWS_DEPLOY_ROLE_ARN, WEB_BUCKET, WEB_DISTRIBUTION_ID
+# Going back: run it again with the commit of the earlier version.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit or branch to publish
+        default: main
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Test & build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - run: npm run test:ci
+
+      - run: npx ng build --configuration production
+
+      - name: Check that the build only talks to production
+        run: |
+          grep -rq "https://api.vendora.live" dist/vendora-frontend/browser
+          if grep -rl "https://api.test.vendora.live" dist/vendora-frontend/browser; then echo "staging address found"; exit 1; fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web
+          path: dist/vendora-frontend/browser
+          retention-days: 7
+
+  deploy:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://vendora.live
+    permissions:
+      id-token: write
+    env:
+      BUCKET: ${{ vars.WEB_BUCKET }}
+      DISTRIBUTION: ${{ vars.WEB_DISTRIBUTION_ID }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: web
+          path: web
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: eu-central-1
+
+      # Files with a hash in their name never change: browsers keep them for a year.
+      # Everything else is asked for again each time. index.html goes last, when all
+      # it points to is there. Nothing is deleted: open tabs still load old parts.
+      - name: Upload
+        run: |
+          forever="public, max-age=31536000, immutable"
+          aws s3 cp web "s3://$BUCKET" --recursive --only-show-errors --cache-control "$forever" \
+            --exclude "*" --include "*.js" --include "*.css" --include "media/*"
+          aws s3 cp web "s3://$BUCKET" --recursive --only-show-errors --cache-control "no-cache" \
+            --exclude "*.js" --exclude "*.css" --exclude "media/*" --exclude "*.jfif" --exclude index.html
+          aws s3 cp web "s3://$BUCKET" --recursive --only-show-errors --cache-control "no-cache" \
+            --exclude "*" --include "*.jfif" --content-type image/jpeg
+          aws s3 cp web/index.html "s3://$BUCKET/index.html" --only-show-errors --cache-control "no-cache"
+
+      - name: Clear the CloudFront cache
+        run: |
+          id=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/*" --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION" --id "$id"
+
+      - name: Check the site
+        run: |
+          curl -sf --retry 5 https://vendora.live/products/1 | cmp - web/index.html
+          test "$(curl -s -o /dev/null -w '%{http_code}' https://vendora.live/missing.js)" = 403
+          curl -s -o /dev/null -w '%{redirect_url}' https://www.vendora.live/cart | grep -qx "https://vendora.live/cart"
