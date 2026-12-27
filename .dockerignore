@@ -24,7 +24,6 @@ coverage/
 .github/
 docker-compose*.yml
 Dockerfile
-vercel.json
 
 # IDE
 .vscode/
